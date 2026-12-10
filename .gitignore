@@ -1,0 +1,23 @@
+# Private settings of each sign (Wi-Fi and feed address)
+app/lib/sign_secrets.py
+
+# MicroPython firmware binaries: publish them in GitHub Releases instead
+firmware/*.bin
+
+# Files the sign writes on the board
+cache.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Rendering of the live calendar: it shows real names
+docs/screenshots/live.png
