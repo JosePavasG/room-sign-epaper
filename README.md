@@ -1,5 +1,7 @@
 # Room sign (ePaper)
 
+![The three screens of the sign and the two parts of its case](docs/overview.png)
+
 Meeting-room door sign on a 4.2" ePaper panel. It reads the bookings of one Google
 Calendar room and shows whether the room is free, about to be used or busy, who
 booked it, who is invited, the next bookings and the coming seven days.
@@ -140,3 +142,7 @@ python tools/build_logo.py LOGO.png 20
 
 Panel driver based on the CrowPanel MicroPython library (MIT) as adapted in
 [ePaper_seeed_studio](https://github.com/JosePavasG/ePaper_seeed_studio).
+
+## Case
+
+The printable case (front frame and back shell, 3MF) is in [`case/`](case/README.md).
