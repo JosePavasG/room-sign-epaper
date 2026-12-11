@@ -13,14 +13,41 @@ import time
 
 from config import HTTP_TIMEOUT_S, WIFI_TIMEOUT_S
 
+SCAN_TRIES = 2
+
 
 def connect_wifi(networks):
-    """Join the first reachable network of ((name, password), ...). Returns its name, or None."""
+    """Join one of ((name, password), ...). Returns its name, or None.
+
+    Only the networks in range are tried, strongest signal first, so a sign that is out of reach gives
+    up in a few seconds instead of waiting for every network it knows. A scan can miss a network, so
+    it is repeated once before giving up. If the radio cannot scan at all, every network is tried.
+    """
     import network  # only exists on the board
 
     station = network.WLAN(network.STA_IF)
     station.active(True)
-    for name, password in networks:
+    known = [entry[0] for entry in networks]
+    in_range, scanned = {}, True
+    for _ in range(SCAN_TRIES):
+        try:
+            for found in station.scan():
+                try:
+                    name = found[0].decode()
+                except UnicodeError:
+                    continue
+                if found[3] > in_range.get(name, -200):  # one name can have several access points
+                    in_range[name] = found[3]
+        except OSError:
+            scanned = False
+            break
+        if any(name in in_range for name in known):
+            break
+    if scanned:
+        candidates = sorted((entry for entry in networks if entry[0] in in_range), key=lambda entry: -in_range[entry[0]])
+    else:
+        candidates = list(networks)
+    for name, password in candidates:
         station.disconnect()
         station.connect(name, password)
         deadline = time.time() + WIFI_TIMEOUT_S
@@ -32,17 +59,34 @@ def connect_wifi(networks):
     return None
 
 
+def signal_dbm():
+    """Strength of the Wi-Fi signal in dBm while connected (closer to zero is stronger)."""
+    import network
+
+    return network.WLAN(network.STA_IF).status("rssi")
+
+
 def disconnect_wifi():
     import network
 
     network.WLAN(network.STA_IF).active(False)
 
 
+TIME_SERVERS = ("pool.ntp.org", "time.google.com", "time.cloudflare.com")
+
+
 def sync_clock():
-    """Set the board's clock (UTC) from the internet."""
+    """Set the board's clock (UTC) from the internet. One lost packet is common, so several servers are tried."""
     import ntptime
 
-    ntptime.settime()
+    for server in TIME_SERVERS * 2:
+        ntptime.host = server
+        try:
+            ntptime.settime()
+            return
+        except OSError:
+            time.sleep(0.5)
+    raise OSError("no time server answered")
 
 
 def _read_all(stream):

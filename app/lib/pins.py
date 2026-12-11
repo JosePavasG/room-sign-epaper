@@ -1,4 +1,4 @@
-"""Pin map of the XIAO ePaper Display Board EE02 (XIAO ESP32-S3 Plus).
+"""Pin map of the XIAO ePaper Display Board EE04 (XIAO ESP32-S3 Plus).
 
 Every GPIO used by the project is declared here and nowhere else.
 
@@ -24,10 +24,10 @@ PIN_EPD_DC = 10   # low = command, high = data
 PIN_EPD_BUSY = 4  # high while the panel is busy
 PIN_EPD_RST = 38  # hardware reset, active low
 
-# --- User buttons (active low, need the internal pull-up) ---
-PIN_BTN_REFRESH = 2  # KEY0: wakes the board and redraws the sign
-PIN_BTN_PREV = 3     # KEY1: unused
-PIN_BTN_NEXT = 5     # KEY2: unused
+# --- User buttons (active low, need the internal pull-up). Names as printed on the board. ---
+PIN_KEY_REFRESH = 2  # KEY1: ask the calendar now and redraw the sign
+PIN_KEY_AGENDA = 3   # KEY2: show every coming booking for a minute
+PIN_KEY_INFO = 5     # KEY3: show how to book and the state of the sign for a minute
 
 # --- Battery monitor ---
 PIN_BATT_VOLTAGE = 1  # ADC input, after the divider

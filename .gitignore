@@ -21,3 +21,15 @@ Thumbs.db
 
 # Rendering of the live calendar: it shows real names
 docs/screenshots/live.png
+
+# QR code of the help screen: built from the private booking address
+app/assets/qr.bin
+
+# Rendering of the help screen: its QR code carries the private booking address
+docs/screenshots/key3_help.png
+
+# Copy of the booking form with the real room address, ready to paste into Apps Script
+calendar_feed/*.local.gs
+
+# Precompiled modules (tools/build_mpy.py)
+build/

@@ -13,25 +13,34 @@ import framebuf
 
 
 class Font:
+    """One bitmap font. Glyphs are read from the file when they are drawn, so a font costs
+    about 2 kB of memory instead of its whole file (the eight fonts add up to 90 kB)."""
+
     def __init__(self, path):
-        with open(path, "rb") as source:
-            self._data = bytearray(source.read())
-        if bytes(self._data[:3]) != b"BF1":
+        self._file = open(path, "rb")
+        head = self._file.read(6)
+        if head[:3] != b"BF1":
             raise ValueError("not a font file: " + path)
-        self.height = self._data[3]
-        count = self._data[4] | (self._data[5] << 8)
-        self._glyphs = {}
-        base = 6 + count * 7
-        for index in range(count):
-            at = 6 + index * 7
-            code = self._data[at] | (self._data[at + 1] << 8)
-            offset = int.from_bytes(self._data[at + 3:at + 7], "little")
-            self._glyphs[code] = (self._data[at + 2], base + offset)
-        self._view = memoryview(self._data)
+        self.height = head[3]
+        count = head[4] | (head[5] << 8)
+        self._table = self._file.read(count * 7)
+        self._base = 6 + count * 7
+        self._index = {}  # code point -> position of its entry in the table
+        widest = 1
+        for at in range(0, count * 7, 7):
+            self._index[self._table[at] | (self._table[at + 1] << 8)] = at
+            widest = max(widest, self._table[at + 2])
+        self._buffer = bytearray(((widest + 7) // 8) * self.height)
+        self._view = memoryview(self._buffer)
         self._palette = framebuf.FrameBuffer(bytearray(1), 2, 1, framebuf.MONO_HLSB)
 
     def _glyph(self, char):
-        return self._glyphs.get(ord(char)) or self._glyphs[ord("?")]
+        """(advance width, offset of the bitmap inside the glyph area) of a character."""
+        at = self._index.get(ord(char))
+        if at is None:
+            at = self._index[ord("?")]
+        table = self._table
+        return table[at + 2], table[at + 3] | (table[at + 4] << 8) | (table[at + 5] << 16) | (table[at + 6] << 24)
 
     def width(self, text):
         return sum(self._glyph(char)[0] for char in text)
@@ -43,8 +52,12 @@ class Font:
         for char in text:
             width, offset = self._glyph(char)
             size = ((width + 7) // 8) * self.height
-            glyph = framebuf.FrameBuffer(self._view[offset:offset + size], width, self.height, framebuf.MONO_HLSB)
-            target.blit(glyph, x, y, 0, self._palette)  # 0 = background, left untouched
+            self._file.seek(self._base + offset)
+            self._file.readinto(self._view[:size])
+            glyph = framebuf.FrameBuffer(self._view[:size], width, self.height, framebuf.MONO_HLSB)
+            # MicroPython translates through the palette first and compares the key afterwards,
+            # so the key is the translated background: those pixels are left untouched.
+            target.blit(glyph, x, y, 1 - colour, self._palette)
             x += width
         return x
 

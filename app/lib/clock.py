@@ -14,7 +14,6 @@ UTC_OFFSET_S = UTC_OFFSET_HOURS * 3600
 DAY_S = 86400
 
 DAYS = ("lun", "mar", "mié", "jue", "vie", "sáb", "dom")
-DAY_LETTERS = ("L", "M", "X", "J", "V", "S", "D")
 MONTHS = ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
 
 
@@ -34,9 +33,17 @@ def midnight(stamp):
     return stamp - (stamp + UTC_OFFSET_S) % DAY_S
 
 
-def hhmm(stamp):
+def hhmm(stamp, suffix=True):
+    """Time of day on a 12-hour clock: "3:15 pm", or "3:15" without the suffix."""
     fields = local(stamp)
-    return "{:02d}:{:02d}".format(fields[3], fields[4])
+    text = "{}:{:02d}".format(fields[3] % 12 or 12, fields[4])
+    return text + (" pm" if fields[3] >= 12 else " am") if suffix else text
+
+
+def span(start, end):
+    """Two times of the same day; am or pm is said once when both share it: "10:15 – 10:55 am"."""
+    same_half = (local(start)[3] >= 12) == (local(end)[3] >= 12)
+    return "{} – {}".format(hhmm(start, not same_half), hhmm(end))
 
 
 def day_label(stamp, with_month=True):

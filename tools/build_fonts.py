@@ -18,6 +18,7 @@ THRESHOLD = 96  # grey level (0-255) from which a pixel counts as ink; lower mak
 FONTS = {  # name on the sign: (weight, pixel size)
     "state": ("ExtraBold", 46),
     "time": ("Bold", 30),
+    "headline": ("Bold", 27),
     "title": ("Bold", 20),
     "title_small": ("Bold", 16),
     "body": ("DemiBold", 14),

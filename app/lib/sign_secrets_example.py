@@ -8,3 +8,10 @@ WIFI_NETWORKS = (
     ("network-name", "network-password"),
 )
 FEED_URL = "https://script.google.com/macros/s/DEPLOYMENT_ID/exec?key=YOUR_KEY"
+
+# Optional. Address behind the QR code of the help screen (KEY3); it replaces BOOKING_URL of config.py.
+# To open a new event with the room already invited:
+# BOOKING_URL = "https://calendar.google.com/calendar/render?action=TEMPLATE&add=<room>@resource.calendar.google.com"
+# The room address is the "Calendar ID" in the settings of the room's calendar. Rebuild the code
+# with tools/build_qr.py after changing it. A link through accounts.google.com/AccountChooser was
+# tried and dropped: on a phone it stays in the browser and shows the desktop page.

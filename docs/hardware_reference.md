@@ -19,7 +19,7 @@
 
 ---
 
-## Controlador: XIAO ePaper Display Board EE02
+## Controlador: XIAO ePaper Display Board EE04
 
 | Spec            | Valor                                       |
 | --------------- | ------------------------------------------- |
@@ -33,7 +33,7 @@
 | Almacenamiento  | Slot MicroSD                                 |
 | Bateria         | 3.7V Li-Ion (JST 2.0mm), carga integrada    |
 | Dimensiones     | 80 x 43 x 7 mm                              |
-| Producto        | [EE02 Board](https://www.seeedstudio.com/XIAO-ePaper-Display-Board-ESP32-S3-EE02-p-6639.html) |
+| Producto        | [EE04 Board](https://www.seeedstudio.com/XIAO-ePaper-Display-Board-ESP32-S3-EE04-p-6639.html) |
 
 > **IMPORTANTE:** Jumper en posicion "24 Pin" para el display de 4.2".
 

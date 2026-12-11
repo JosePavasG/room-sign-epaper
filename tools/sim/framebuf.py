@@ -56,6 +56,9 @@ class FrameBuffer:
     def blit(self, source, x, y, key=-1, palette=None):
         for row in range(source.height):
             for column in range(source.width):
+                # Same order as MicroPython: translate through the palette, then compare the key.
                 colour = source.pixel(column, row)
+                if palette:
+                    colour = palette.pixel(colour, 0)
                 if colour != key:
-                    self.pixel(x + column, y + row, palette.pixel(colour, 0) if palette else colour)
+                    self.pixel(x + column, y + row, colour)

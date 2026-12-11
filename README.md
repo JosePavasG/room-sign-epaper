@@ -22,10 +22,10 @@ a battery.
 
 | Part | Detail |
 | --- | --- |
-| Board | Seeed Studio XIAO ePaper Display Board EE02 (XIAO ESP32-S3 Plus, 8 MB PSRAM, 16 MB flash) |
+| Board | Seeed Studio XIAO ePaper Display Board EE04 (XIAO ESP32-S3 Plus, 8 MB PSRAM, 16 MB flash) |
 | Panel | 4.2" monochrome ePaper, 400 x 300 px, SSD1683, 24-pin FPC (jumper on "24 Pin") |
 | Power | USB-C or a 3.7 V Li-Ion cell on the JST connector |
-| Button | KEY0 wakes the board and redraws the sign |
+| Buttons | Three screens, one per key, and the sign stays on the chosen one: KEY1 the room right now (and an immediate refresh), KEY2 every coming booking, KEY3 a QR code to book the room (names as printed on the board) |
 
 Pins, buses and timing are documented in [`app/lib/pins.py`](app/lib/pins.py) and
 [`docs/hardware_reference.md`](docs/hardware_reference.md).
@@ -38,10 +38,11 @@ wake -> Wi-Fi -> clock (NTP) -> calendar feed -> has the picture changed? -> red
 
 The board wakes:
 
-- every `POLL_MINUTES` (10 by default) to ask the calendar for changes;
+- every `POLL_MINUTES` (15 by default) to ask the calendar for changes;
+- every `LOOK_MINUTES` (2 by default) for a moment, without Wi-Fi, to notice the battery or USB changing;
 - exactly when a booking is about to start (`WARN_MINUTES` before), starts or ends;
 - at midnight, because the date and the week strip change;
-- when KEY0 is pressed.
+- when a key is pressed, to change screen.
 
 A full refresh of the panel (about 4 s) happens only when the text or the shapes on
 it would change. Between checks the board is in deep sleep.
@@ -56,7 +57,7 @@ been offline.
 room-sign-epaper/
 ├── app/                      # copied to the board
 │   ├── boot.py
-│   ├── main.py               # one wake-check-draw-sleep cycle
+│   ├── main.py               # calls lib/sign.py: one wake-check-draw-sleep cycle
 │   ├── lib/
 │   │   ├── pins.py           # every GPIO, bus and timing
 │   │   ├── config.py         # settings that are safe to commit
@@ -91,7 +92,7 @@ room-sign-epaper/
    ```
 
 While the board is in deep sleep it does not answer on USB. Press **RESET** and
-connect within the first seconds, or hold KEY0 while connecting.
+connect within the first seconds, or press KEY1 and connect while it is awake.
 
 ## Calendar feed
 
