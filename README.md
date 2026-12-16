@@ -22,6 +22,8 @@ refreshes the panel when what it shows would be different, so it can run from a 
   `WARN_MINUTES` before they meet, and says which ones they are.
 - **Agenda:** every coming booking.
 - **Booking:** a QR code to book the room, and the state of the Wi-Fi and the battery.
+- **No connection:** shown until the calendar answers for the first time, so the sign never
+  calls the room free without knowing it. Later it keeps showing the last bookings it got.
 
 The header always shows the Wi-Fi, the battery, the room and the date. The battery carries a
 bolt while it charges, from an adapter or a computer. The sign does not read a charging

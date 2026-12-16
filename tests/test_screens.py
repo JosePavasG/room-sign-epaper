@@ -78,6 +78,12 @@ class Screens(unittest.TestCase):
         self.paint(lambda target: dashboard.draw(target, model))
         self.assertIn(model["period"], [entry[0] for entry in self.texts])
 
+    def test_notices_fit(self):
+        for date in ("mié 30 dic", ""):
+            self.paint(lambda target: dashboard.draw_unknown(target, "Sala Tech", date, (100, False)))
+        self.paint(lambda target: dashboard.draw(target, schedule.describe([], DAY, 600, "Sala Tech")))
+        self.paint(lambda target: dashboard.draw_agenda(target, "Sala Tech", "mié 30 dic", True, [], 0))
+
     def test_the_alert_names_the_bookings(self):
         for count in range(2, 6):
             bookings = [{"title": "Reserva {} ".format(number) + TITLES[2], "start": DAY + 10 * HOUR, "end": DAY + (11 + number) * HOUR,
@@ -118,7 +124,8 @@ class Screens(unittest.TestCase):
 
 
 class Simulator(unittest.TestCase):
-    def test_wakes_paints_and_answers_the_keys(self):
+    def board_class(self):
+        """The virtual board, with the working folder ready for it."""
         try:
             from virtual_board import VirtualBoard
         except ImportError:
@@ -133,6 +140,10 @@ class Simulator(unittest.TestCase):
         for name in ("fonts", "assets"):
             shutil.copytree(ROOT / "app" / name, pathlib.Path(folder) / name)
         os.chdir(folder)
+        return VirtualBoard
+
+    def test_wakes_paints_and_answers_the_keys(self):
+        VirtualBoard = self.board_class()
         booking = {"title": "Comité", "start": DAY + 11 * HOUR, "end": DAY + 12 * HOUR, "organizer": "Ana", "guests": []}
         pictures = []
         board = VirtualBoard(ROOT / "app", pictures.append, lambda: {"room": "SALA", "events": [booking]}, DAY + 10 * HOUR, refresh_s=0)
@@ -150,6 +161,31 @@ class Simulator(unittest.TestCase):
         board.wait_for_wake()
         board.cycle()
         self.assertEqual(len(pictures), 2)  # nothing changed: the panel is left alone
+
+    def test_never_says_free_until_the_calendar_answers(self):
+        VirtualBoard = self.board_class()
+        pictures, down = [], [True]
+
+        def feed():
+            if down[0]:
+                raise OSError("no connection")
+            return {"room": "SALA", "events": []}
+
+        board = VirtualBoard(ROOT / "app", pictures.append, feed, DAY + 10 * HOUR, refresh_s=0)
+
+        def run_until(count):
+            for _ in range(40):
+                board.cycle()
+                if len(pictures) == count:
+                    return
+                board.skip()
+                board.wait_for_wake()
+            self.fail("the sign did not paint picture {}".format(count))
+
+        run_until(1)
+        down[0] = False
+        run_until(2)  # by itself, without any key
+        self.assertNotEqual(pictures[0].tobytes(), pictures[1].tobytes())
 
 
 if __name__ == "__main__":

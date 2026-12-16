@@ -18,6 +18,7 @@ and a tall second card, always in the same places:
 draw         the room right now (KEY1): the state is told by shape as well as by word, so it
              reads from across a corridor: solid black is busy, striped is about to be used,
              outlined is free. Bookings that clash are an alert: a warning triangle and their list.
+draw_unknown the sign could not get the bookings, so it does not say whether the room is free.
 draw_agenda  every coming booking (KEY2).
 draw_info    a QR code to book the room, and the state of the sign (KEY3).
 """
@@ -227,7 +228,7 @@ def booking(target, model):
     left, limit = LEFT + CARD_PAD, RIGHT - LEFT - 2 * CARD_PAD
     top, bottom = CARD_TOP + 10, CARD_TOP + CARD_HEIGHT - 10
     if not model["title"]:
-        message(target, "Sin reservas próximas", ("Puedes usarla ahora.", "Para reservarla pulsa KEY3 y escanea el código."))
+        message(target, "Sin reservas próximas", ("Puedes usarla ahora.", "Pulsa Reservar para apartarla."))
         return
     x = pill(target, font("strong"), model["kicker"], left, top - 1, width=KICKER_WIDTH)
     font("title_small").draw(target, model["period"], x + 10, top - 2, BLACK)
@@ -301,6 +302,16 @@ def draw(target, model):
         clash(target, model["clash"])
     else:
         booking(target, model)
+
+
+def draw_unknown(target, room, date, level=(None, False)):
+    """When the sign never got the bookings, or does not know the time: it must not say the room is free."""
+    target.fill(WHITE)
+    frame(target)
+    header(target, room, date, False, level)
+    slab(target, {"state": "Sin conexión", "until": ("", "", "")})
+    round_frame(target, LEFT, CARD_TOP, RIGHT - LEFT, CARD_HEIGHT, 12, CARD_LINE)
+    message(target, "Reservas no disponibles", ("No se pudo consultar el calendario de la sala.", "El letrero lo seguirá intentando."))
 
 
 LIST_ROWS = 9    # bookings that fit on the agenda screen, one line each

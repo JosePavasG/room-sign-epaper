@@ -123,7 +123,7 @@ def load_cache():
         with open(CACHE_FILE) as source:
             return json.load(source)
     except (OSError, ValueError):
-        return {"room": ROOM_LABEL, "events": []}
+        return {"room": ROOM_LABEL, "events": [], "unknown": True}  # the calendar never answered
 
 
 def battery_mv():
@@ -255,6 +255,9 @@ def picture(view, state, feed, now, online):
     room, date = schedule.title_case(feed["room"]), clock.day_label(now)
     millivolts, level, charging = battery_level(state, now)
     level = (level, charging)  # what dashboard.header draws
+    if view != VIEW_INFO and (now < CLOCK_VALID_FROM or feed.get("unknown")):
+        date = date if now >= CLOCK_VALID_FROM else ""  # a clock that was never set gives a false date
+        return repr((view, "unknown", room, date, level)), lambda dashboard, panel: dashboard.draw_unknown(panel, room, date, level)
     if view == VIEW_AGENDA:
         rows, more = schedule.listing(feed["events"], now, LIST_ROWS)
         return repr((view, room, date, online, rows, more, level)), lambda dashboard, panel: dashboard.draw_agenda(panel, room, date, online, rows, more, level)

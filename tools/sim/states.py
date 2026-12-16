@@ -48,6 +48,7 @@ STATES: tuple[tuple[str, list[dict], dict], ...] = (
     ("Book the room", [LATER], {"key": 3}),
     ("No connection, last known bookings", [LATER], {"goes_offline": True}),
     ("First start without connection", [], {"offline": True, "start": MORNING - 27 * 365 * DAY}),
+    ("No connection, the calendar never answered", [], {"offline": True}),
     ("Low battery", [LATER], {"battery_mv": 3550}),
     ("Charging, from an adapter or a computer", [LATER], {"battery_mv": 3800, "charger_mv": 4000}),
     ("No battery, powered by USB", [LATER], {"battery_mv": 0}),
