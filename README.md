@@ -16,16 +16,12 @@ refreshes the panel when what it shows would be different, so it can run from a 
 
 ## Screens
 
-**The room right now:** free, about to be used, or busy.
+- **The room right now:** free, about to be used or busy, until when, what the meeting is
+  and who is in it.
+- **Agenda:** every coming booking.
+- **Booking:** a QR code to book the room, and the state of the Wi-Fi and the battery.
 
-<img src="docs/screenshots/free.png" alt="Free" width="32%"> <img src="docs/screenshots/soon.png" alt="About to be used" width="32%"> <img src="docs/screenshots/busy.png" alt="Busy" width="32%">
-
-**Other views:** the agenda, a room without bookings on USB power, and the sign offline
-with the battery low.
-
-<img src="docs/screenshots/key2_agenda_many.png" alt="Agenda" width="32%"> <img src="docs/screenshots/free_no_bookings.png" alt="No bookings, on USB power" width="32%"> <img src="docs/screenshots/offline.png" alt="Offline, battery low" width="32%">
-
-The names and meetings in the pictures are samples.
+The header always shows the Wi-Fi, the battery, the room and the date.
 
 ## Controls
 
@@ -58,8 +54,6 @@ Three printed parts, ready to slice:
 - **Front frame**, [`screen_case.stl`](case/screen_case.stl): 100 x 100 x 8 mm, print 1.
 - **Back shell**, [`pcb_case.stl`](case/pcb_case.stl): 100 x 124 x 16.8 mm, print 1.
 - **Button cap**, [`push_button.stl`](case/push_button.stl): 4 x 4.2 x 5.6 mm, print 4.
-
-<img src="case/screen_case.png" alt="Front frame" width="32%"> <img src="case/pcb_case.png" alt="Back shell" width="32%"> <img src="case/push_button.png" alt="Button cap" width="32%">
 
 Closed, the case measures 100 x 124 x 24 mm, tabs included and antenna not included.
 
@@ -118,8 +112,6 @@ In deep sleep the board does not answer on USB. Press **RESET** and connect with
 first seconds, or press KEY1 and connect while it is awake.
 
 ### 2. Assemble the case
-
-![Board, button caps and antenna inside the back shell](case/renders/inside.jpg)
 
 Prepare the two halves:
 

@@ -17,8 +17,6 @@ before the board.
 - **Button cap**, [`push_button.stl`](push_button.stl), print 4. 4 x 4.2 x 5.6 mm. For
   RESET, KEY3, KEY2 and KEY1.
 
-<img src="screen_case.png" alt="Front frame" width="32%"> <img src="pcb_case.png" alt="Back shell" width="32%"> <img src="push_button.png" alt="Button cap" width="32%">
-
 The STL files are exported from `room_sign_case.step`. STL has no units: import them in
 millimetres.
 
@@ -49,14 +47,10 @@ They are not in the model. The diameters were measured in the STEP:
 purchased parts, to check the fit: the EE04 board, the 4.2" panel and the antenna
 with its connector.
 
-![Board, buttons and antenna in the back shell](renders/inside.jpg)
-
 ## Button label
 
 `label/button_label.pdf` is a label to stick on the wall, on the left of the sign. It
 says what each control does, and every name sits exactly beside its control.
-
-![Button label](label/button_label.png)
 
 1. Print it in colour at 100 % (actual size). The check line must measure 50 mm.
 2. Cut the label just inside its outline, so that no black line is left on the edge.
