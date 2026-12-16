@@ -288,12 +288,33 @@ LIST_ROWS = 9    # bookings that fit on the agenda screen, one line each
 ROOMY_ROWS = 4   # up to this many, each booking gets several lines
 
 
-def _compact_row(target, y, when, title, organizer, left, right):
-    font("strong").draw(target, font("strong").clip(when, 118), left, y, BLACK)
-    organizer = font("label").clip(organizer, 96)
-    font("label").draw_right(target, organizer, right, y, BLACK)
-    room = right - font("label").width(organizer) - 10 - (left + 126)
-    font("label").draw(target, font("label").clip(title, room), left + 126, y, BLACK)
+COLUMN_GAP, WHO_WIDTH = 8, 84
+
+
+def _short_name(name):
+    """First name and initial: "German Suarez" -> "German S."."""
+    words = name.split()
+    return "{} {}.".format(words[0], words[1][0]) if len(words) > 1 else name
+
+
+def _compact_list(target, rows, left, right, top):
+    """One line per booking in four columns (day, time, title, who), every one starting at the same x.
+    Day and time are never cut: the columns are as wide as their longest text and the title gets the rest."""
+    when, text = font("strong"), font("label")
+    people = [row[3] for row in rows]
+    if max(text.width(name) for name in people) > WHO_WIDTH:
+        people = [_short_name(name) for name in people]
+    people = [text.clip(name, WHO_WIDTH) for name in people]
+    day_width = max([when.width(row[0][0]) for row in rows if row[0][1]] or [0])
+    when_width = max(day_width + 6 + when.width(row[0][1]) if row[0][1] else when.width(row[0][0]) for row in rows)
+    title_x = left + when_width + COLUMN_GAP
+    who_x = right - max(text.width(name) for name in people)
+    for row, ((day, hour), _full, title, _organizer, _guests) in enumerate(rows):
+        y = top + row * 18
+        when.draw(target, day, left, y, BLACK)
+        when.draw(target, hour, left + day_width + 6, y, BLACK)
+        text.draw(target, text.clip(title, who_x - COLUMN_GAP - title_x), title_x, y, BLACK)
+        text.draw(target, people[row], who_x, y, BLACK)
 
 
 def draw_agenda(target, room, date, online, rows, more, level=(None, False)):
@@ -326,8 +347,7 @@ def draw_agenda(target, room, date, online, rows, more, level=(None, False)):
             else:
                 font("label").draw(target, font("label").clip(people, right - x - 12), x + 12, y + 19, BLACK)
     else:
-        for row, (short, _full, title, organizer, _guests) in enumerate(rows):
-            _compact_row(target, top + row * 18, short, title, organizer, left, right)
+        _compact_list(target, rows, left, right, top)
 
 
 def draw_info(target, room, date, online, advice, facts, level=(None, False)):

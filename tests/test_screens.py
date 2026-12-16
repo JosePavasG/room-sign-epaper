@@ -78,6 +78,28 @@ class Screens(unittest.TestCase):
         self.paint(lambda target: dashboard.draw(target, model))
         self.assertIn(model["period"], [entry[0] for entry in self.texts])
 
+    def test_agenda_columns_line_up_and_times_are_whole(self):
+        def booking(start, end, title, who):
+            return {"title": title, "start": DAY + start * HOUR, "end": DAY + end * HOUR, "organizer": who, "guests": []}
+        events = [booking(9, 11, "Comité", "Ana Gómez"), booking(10, 60.5, "Feria", "Laura Ríos"), booking(15, 16, "Demo", "")]
+        for week in range(1, 4):
+            events += [booking(week * 168 + 11, week * 168 + 12, "SEH-Customer Success", "Alejandra Restrepo"),
+                       booking(week * 168 + 15.25, week * 168 + 16, "Follow-up SmartWeight", "Ana Gómez")]
+        for source in (events, events[3:], events[2:]):
+            rows, more = schedule.listing(source, DAY + 10.2 * HOUR, dashboard.LIST_ROWS)
+            self.paint(lambda target: dashboard.draw_agenda(target, "Sala Tech", "mié 16 dic", True, rows, more, (85, False)))
+            lines = {}
+            for text, x, y, end, _bottom in self.texts:
+                if y >= dashboard.CARD_TOP and text:
+                    lines.setdefault(y, []).append((x, end, text))
+            for (day, hour), *_rest in rows:
+                self.assertTrue(any(day in [cell[2] for cell in line] and (not hour or hour in [cell[2] for cell in line]) for line in lines.values()))
+            for line in lines.values():
+                for (_x, end, text), (following, _end, _text) in zip(line, line[1:]):
+                    self.assertGreater(following, end, text)
+            full = [line for line in lines.values() if len(line) == 4]
+            self.assertEqual(len({tuple(cell[0] for cell in line) for line in full}), 1)
+
 
 class Simulator(unittest.TestCase):
     def test_wakes_paints_and_answers_the_keys(self):

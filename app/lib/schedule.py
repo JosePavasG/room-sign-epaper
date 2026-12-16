@@ -74,14 +74,14 @@ def period(event, now):
 
 
 def agenda_when(event, now):
-    """Compact date for the list of later bookings."""
+    """Compact (day, time) for the list of later bookings; the time is empty for whole days."""
     if whole_days(event):
         first, last = day_label(event["start"], False), day_label(event["end"] - 1, False)
-        return first if first == last else "{} – {}".format(first, last)
+        return (first if first == last else "{} – {}".format(first, last)), ""
     if midnight(event["start"]) == midnight(now):
-        return "hoy " + hhmm(event["start"])
+        return "hoy", hhmm(event["start"])
     other_month = local(event["start"])[1] != local(now)[1]  # "mar 5" alone would read as this month
-    return "{} {}".format(day_label(event["start"], other_month), hhmm(event["start"]))
+    return day_label(event["start"], other_month), hhmm(event["start"])
 
 
 def describe(events, now, warn_s, room, online=True):
@@ -134,13 +134,14 @@ def describe(events, now, warn_s, room, online=True):
 
 
 def listing(events, now, limit):
-    """Every booking that has not ended, as (short when, full when, title, organizer, guests) rows,
+    """Every booking that has not ended, as ((day, time), full when, title, organizer, guests) rows,
     and how many did not fit."""
     rows = []
     events = [event for event in tidy(events) if event["end"] > now]
     for event in events[:limit]:
         if event["start"] <= now:
-            short = full = "ahora – " + moment(event["end"], now, True)
+            full = "ahora – " + moment(event["end"], now, True)
+            short = ("ahora", "– " + hhmm(event["end"])) if midnight(event["end"]) == midnight(now) else (full, "")
         else:
             short, full = agenda_when(event, now), period(event, now)
         rows.append((short, full, event["title"], event["organizer"], event["guests"]))
