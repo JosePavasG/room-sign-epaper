@@ -137,6 +137,9 @@ def pill(target, face, text, x, y, right=False):
     return x if right else x + width
 
 
+CARD_LINE = 2  # outline of both cards, pixels
+
+
 def slab(target, model):
     """The state, as big as the panel allows, and until when it lasts."""
     top, height, radius, busy = 32, 72, 14, model["state"] == "Ocupada"
@@ -146,7 +149,7 @@ def slab(target, model):
     if busy:
         round_rect(target, LEFT, top, width, height, radius, BLACK)
     else:
-        round_frame(target, LEFT, top, width, height, radius, 3)
+        round_frame(target, LEFT, top, width, height, radius, CARD_LINE)
     if model["state"] == "Pronto":  # diagonal stripes: something is about to happen
         band = 26
         for row in range(5, height - 5):
@@ -205,7 +208,7 @@ def period_line(target, text, x, y, limit):
 
 def booking(target, model):
     """The booking in progress, about to start or next in line, in the biggest type that fits the card."""
-    round_frame(target, LEFT, CARD_TOP, RIGHT - LEFT, CARD_HEIGHT, 12, 2)
+    round_frame(target, LEFT, CARD_TOP, RIGHT - LEFT, CARD_HEIGHT, 12, CARD_LINE)
     left, limit = LEFT + CARD_PAD, RIGHT - LEFT - 2 * CARD_PAD
     top, bottom = CARD_TOP + 10, CARD_TOP + CARD_HEIGHT - 10
     if not model["title"]:
@@ -325,7 +328,7 @@ def draw_agenda(target, room, date, online, rows, more, level=(None, False)):
     total = len(rows) + more
     count = ("", "sin reservas", "") if not total else ("en 30 días", "1 reserva" if total == 1 else "{} reservas".format(total), "")
     slab(target, {"state": "Agenda", "until": count})
-    round_frame(target, LEFT, CARD_TOP, RIGHT - LEFT, CARD_HEIGHT, 12, 2)
+    round_frame(target, LEFT, CARD_TOP, RIGHT - LEFT, CARD_HEIGHT, 12, CARD_LINE)
     left, right = LEFT + CARD_PAD, RIGHT - CARD_PAD
     width = right - left
     top = CARD_TOP + 8
@@ -357,7 +360,7 @@ def draw_info(target, room, date, online, advice, facts, level=(None, False)):
     frame(target)
     header(target, room, date, online, level)
     slab(target, {"state": "Reservar", "until": ("escanea el", "código", "")})
-    round_frame(target, LEFT, CARD_TOP, RIGHT - LEFT, CARD_HEIGHT, 12, 2)
+    round_frame(target, LEFT, CARD_TOP, RIGHT - LEFT, CARD_HEIGHT, 12, CARD_LINE)
     left = LEFT + CARD_PAD
     limit = RIGHT - LEFT - 2 * CARD_PAD
     code = bitmap(target, "assets/qr.bin", 0, 0, None)
