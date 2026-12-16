@@ -44,7 +44,7 @@ The wall label is [`button_label.pdf`](case/label/button_label.pdf), at real siz
 
 ## Case
 
-![Isometric exploded view: front frame, panel, board, antenna, inserts, back shell, button caps and screws](case/renders/exploded.jpg)
+![Exploded view with numbered parts: 1 button caps, 2 back shell, 3 antenna, 4 M3 inserts, 5 EE04 board, 6 ePaper panel, 7 front frame, 8 M3 x 20 screws](case/renders/exploded.png)
 
 The button caps are drawn outside so that they can be seen. They are mounted from the inside,
 before the board.
