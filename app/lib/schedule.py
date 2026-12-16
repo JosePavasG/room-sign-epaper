@@ -4,7 +4,7 @@ An event is a dict: {"title", "start", "end", "organizer", "guests"} with start 
 end in Unix seconds; whole-day bookings run from local midnight to local midnight.
 """
 
-from clock import DAY_S, day_label, hhmm, local, midnight, span
+from clock import DAY_S, day_label, hhmm, midnight, span
 
 BUSY, SOON, FREE = "Ocupada", "Pronto", "Libre"
 
@@ -80,8 +80,7 @@ def agenda_when(event, now):
         return (first if first == last else "{} – {}".format(first, last)), ""
     if midnight(event["start"]) == midnight(now):
         return "hoy", hhmm(event["start"])
-    other_month = local(event["start"])[1] != local(now)[1]  # "mar 5" alone would read as this month
-    return day_label(event["start"], other_month), hhmm(event["start"])
+    return day_label(event["start"], False), hhmm(event["start"])  # the list covers 30 days: no month needed
 
 
 def describe(events, now, warn_s, room, online=True):
