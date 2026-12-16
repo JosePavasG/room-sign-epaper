@@ -121,17 +121,17 @@ class Simulator(unittest.TestCase):
         pictures = []
         board = VirtualBoard(ROOT / "app", pictures.append, lambda: {"room": "SALA", "events": [booking]}, DAY + 10 * HOUR, refresh_s=0)
         board.cycle()  # asks the calendar
-        board._sleep()
+        board.wait_for_wake()
         board.cycle()  # paints
         self.assertEqual(len(pictures), 1)
         self.assertTrue(board.panel.asleep)
         board.press(2)
-        board._sleep()
+        board.wait_for_wake()
         board.cycle()
         self.assertEqual(len(pictures), 2)
         self.assertNotEqual(pictures[0].tobytes(), pictures[1].tobytes())
         board.skip()
-        board._sleep()
+        board.wait_for_wake()
         board.cycle()
         self.assertEqual(len(pictures), 2)  # nothing changed: the panel is left alone
 

@@ -222,6 +222,7 @@ room-sign-epaper/
 uv run tools/simulate.py                            # the live calendar
 uv run tools/simulate.py --demo                     # sample bookings
 uv run tools/simulate.py --at "2026-12-22 10:55"    # see the sign at another time
+uv run tools/simulate.py --states                   # every state of the sign, one by one
 uv run tools/simulate.py --save sign.png            # save the picture, without a window
 ```
 

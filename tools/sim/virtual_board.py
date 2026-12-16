@@ -24,6 +24,7 @@ PAPER = (222, 222, 214)  # ePaper white is a light grey
 INK = (28, 28, 28)
 REFRESH_MODES = (0xF7, 0xC7, 0xDC)  # full, fast and partial; 0xB1 only loads the temperature
 EXT1_STATUS_REGISTER = 0x600080E4
+USB_FRAME_REGISTER = 0x60080808
 PWRON_RESET, EXT0_WAKE, EXT1_WAKE, TIMER_WAKE = 0, 2, 3, 4
 KEY_PINS = {1: pins.PIN_KEY_REFRESH, 2: pins.PIN_KEY_AGENDA, 3: pins.PIN_KEY_INFO}
 
@@ -136,6 +137,7 @@ class VirtualBoard:
         self.app_dir, self.feed, self.battery_mv = app_dir, feed, battery_mv
         self.panel = VirtualPanel(on_refresh, refresh_s)
         self.ahead = start - time.time() if start else 0.0  # seconds between the sign's clock and the real one
+        self.usb = False  # True while a computer is connected
         self.wakes_at = 0.0
         self.sleeping = False
         self._rtc = b""
@@ -195,12 +197,12 @@ class VirtualBoard:
         """Wake, sleep, wake... for ever."""
         while True:
             self.cycle()
-            self._sleep()
+            self.wait_for_wake()
 
     def _power_up(self) -> None:
         self._rtc, self._reason, self._ext1, self.wakes_at = b"", PWRON_RESET, 0, 0.0
 
-    def _sleep(self) -> None:
+    def wait_for_wake(self) -> None:
         """Wait for the timer, a key or the reset button."""
         self.sleeping = self.wakes_at - self.now() > 1
         with self._changed:
@@ -278,6 +280,8 @@ class VirtualBoard:
 
         class Registers:
             def __getitem__(self, address: int) -> int:
+                if address == USB_FRAME_REGISTER and board.usb:
+                    return time.ticks_ms() << 8  # the computer sends a frame every millisecond
                 return board._ext1 if address == EXT1_STATUS_REGISTER else 0
 
         class WLAN:

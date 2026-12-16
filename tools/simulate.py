@@ -8,6 +8,7 @@ Usage:
     uv run tools/simulate.py                            # the live calendar, or samples without sign_secrets.py
     uv run tools/simulate.py --demo                     # sample bookings
     uv run tools/simulate.py --at "2026-12-22 10:55"    # start the sign's clock at another time
+    uv run tools/simulate.py --states                   # every state of the sign, one by one
     uv run tools/simulate.py --save sign.png            # save the first picture, without a window
 """
 
@@ -60,14 +61,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run the room sign on a PC, in a window.")
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--demo", action="store_true", help="sample bookings instead of the live calendar")
+    source.add_argument("--states", action="store_true", help="show every state the sign can be in")
     source.add_argument("--events", type=Path, help="JSON file with the answer of the feed")
     parser.add_argument("--at", type=datetime.datetime.fromisoformat, metavar="TIME", help='local time to start at, "2026-12-22 10:55"')
     parser.add_argument("--battery", type=float, default=4.05, metavar="VOLTS", help="cell voltage, 0 for none (default 4.05)")
     parser.add_argument("--scale", type=int, default=2, choices=(1, 2, 3), help="size of every pixel (default 2)")
-    parser.add_argument("--save", type=Path, metavar="FILE", help="save the first picture as PNG and leave")
+    parser.add_argument("--save", type=Path, metavar="FILE", help="save the first picture (or all the states) as PNG and leave")
     args = parser.parse_args()
 
-    feed = pick_feed(args)
+    feed = (lambda: {}) if args.states else pick_feed(args)
     if feed and not (APP_DIR / "lib" / "sign_secrets.py").exists():
         import sign_secrets_example
         sys.modules["sign_secrets"] = sign_secrets_example
@@ -80,7 +82,18 @@ def main() -> None:
             shutil.copytree(APP_DIR / folder, Path(name) / folder)
         os.chdir(name)  # the files of the virtual board: what it writes never reaches the repository
         try:
-            if target:
+            if args.states:
+                import states
+
+                pictures = list(states.all_states(APP_DIR))
+                if target:
+                    states.sheet(pictures).save(target)
+                    print("saved", target)
+                else:
+                    from window import StatesViewer
+
+                    StatesViewer(pictures, args.scale).run()
+            elif target:
                 pictures: list = []
                 board = VirtualBoard(APP_DIR, pictures.append, refresh_s=0, **settings)
                 while not pictures:

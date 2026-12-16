@@ -341,14 +341,14 @@ def draw_agenda(target, room, date, online, rows, more, level=(None, False)):
         for row, (_short, full, title, organizer, guests) in enumerate(rows):
             y = top + row * pitch
             if row:
-                target.hline(left, y - 4, width, BLACK)
+                target.hline(left, y - 3, width, BLACK)
             people = organizer + (" con " + ", ".join(guests) if guests else "")
             font("title_small").draw(target, font("title_small").clip(title, width), left, y, BLACK)
-            x = font("strong").draw(target, font("strong").clip(full, width if three_lines else 220), left, y + 19, BLACK)
+            x = font("strong").draw(target, font("strong").clip(full, width if three_lines else 220), left, y + 17, BLACK)
             if three_lines:
-                font("label").draw(target, font("label").clip(people, width), left, y + 35, BLACK)
+                font("label").draw(target, font("label").clip(people, width), left, y + 32, BLACK)
             else:
-                font("label").draw(target, font("label").clip(people, right - x - 12), x + 12, y + 19, BLACK)
+                font("label").draw(target, font("label").clip(people, right - x - 12), x + 12, y + 17, BLACK)
     else:
         _compact_list(target, rows, left, right, top)
 
