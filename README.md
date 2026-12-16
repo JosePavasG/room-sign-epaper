@@ -1,6 +1,6 @@
 # Room sign (ePaper)
 
-![The three screens of the sign and the two parts of its case](docs/overview.png)
+![Render of the sign on the wall, with the button label beside it](case/renders/wall.jpg)
 
 Meeting-room door sign on a 4.2" ePaper panel. It reads the bookings of one Google
 Calendar room and shows whether the room is free, about to be used or busy, who
@@ -9,6 +9,8 @@ booked it, who is invited, the next bookings and the coming seven days.
 ePaper keeps its picture without power. The board sleeps almost all the time and
 only refreshes the panel when what it shows would be different, so it can run from
 a battery.
+
+![The main screens of the sign](docs/overview.png)
 
 ![Busy](docs/screenshots/busy.png)
 
@@ -73,6 +75,7 @@ room-sign-epaper/
 │   ├── fonts/                # Visby CF as bitmap fonts (built by tools/build_fonts.py)
 │   └── assets/logo.bin       # SENTO wordmark, 1 bit
 ├── calendar_feed/            # Google Apps Script that publishes the bookings
+├── case/                     # printed case (STEP and 3MF), renders and button label
 ├── tools/                    # run on a PC: simulator and asset builders
 ├── tests/                    # tests of the scheduling logic
 ├── docs/                     # hardware reference and screenshots
@@ -129,6 +132,13 @@ python tools/build_fonts.py FOLDER_WITH_VISBY_CF_FILES
 python tools/build_logo.py LOGO.png 20
 ```
 
+To rebuild the printable button label:
+
+```sh
+pip install pymupdf playwright && playwright install chromium
+python tools/build_label.py FOLDER_WITH_VISBY_CF_FILES
+```
+
 ## Known limits
 
 - The server certificate of the feed is not verified (no certificate store on the board).
@@ -136,7 +146,7 @@ python tools/build_logo.py LOGO.png 20
 - The battery divider ratio (`BATTERY_DIVIDER`) is an assumption; measure it before
   trusting the low-battery notice.
 - Visby CF is a licensed typeface. The repository holds only bitmap renderings of
-  the characters the sign needs; check the licence before making the repository public.
+  the characters the sign needs, and the outlines of the words on the button label; check the licence before making the repository public.
 
 ## Credits
 
@@ -145,4 +155,7 @@ Panel driver based on the CrowPanel MicroPython library (MIT) as adapted in
 
 ## Case
 
-The printable case (front frame and back shell, 3MF) is in [`case/`](case/README.md).
+The final case (STEP of the assembly, 3MF of the printed parts) and the printable
+button label are in [`case/`](case/README.md).
+
+![Exploded view of the case](case/renders/exploded.jpg)
