@@ -56,9 +56,9 @@
 
 | Boton | GPIO | Funcion    |
 | ----- | ---- | ---------- |
-| KEY0  | 2    | Refresh    |
-| KEY1  | 3    | Anterior   |
-| KEY2  | 5    | Siguiente  |
+| KEY1  | 2    | Sala ahora y consulta del calendario |
+| KEY2  | 3    | Agenda     |
+| KEY3  | 5    | Código QR para reservar |
 
 ### Bateria
 
