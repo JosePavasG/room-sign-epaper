@@ -52,11 +52,11 @@ class DescribeTest(unittest.TestCase):
         back_to_back = [first, event(DAY + 11 * HOUR, DAY + 12 * HOUR)]
         self.assertEqual(self.describe(DAY + 10.9 * HOUR, back_to_back)["state"], "Ocupada")
 
-    def test_when_is_always_day_and_hours(self):
-        for start, end, text in ((10, 11, "10:00 – 11:00 am"), (11, 12, "11:00 am – 12:00 pm"), (0, 24, "todo el día"), (22, 24, "10:00 pm – 12:00 am")):
-            self.assertEqual(schedule.period(event(DAY + start * HOUR, DAY + end * HOUR)), clock.day_label(DAY, False) + " · " + text)
-        for end in (30, 48):
-            self.assertEqual(schedule.period(event(DAY, DAY + end * HOUR)), clock.day_label(DAY, False) + " – " + clock.day_label(DAY + 86400, False))
+    def test_when_is_always_day_start_and_end(self):
+        today, tomorrow = clock.day_label(DAY, False), clock.day_label(DAY + 86400, False)
+        for start, end, text in ((10, 11, "10:00 – 11:00 am"), (11, 12, "11:00 am – 12:00 pm"), (0, 24, "12:00 am – 11:59 pm"),
+                                 (22, 24, "10:00 – 11:59 pm"), (9, 30, "9:00 am – " + tomorrow), (0, 48, "12:00 am – " + tomorrow)):
+            self.assertEqual(schedule.period(event(DAY + start * HOUR, DAY + end * HOUR)), today + " · " + text)
 
     def test_soon_ten_minutes_before(self):
         self.assertEqual(self.describe(DAY + 10 * HOUR - WARN)["state"], "Pronto")
@@ -71,10 +71,10 @@ class DescribeTest(unittest.TestCase):
 
     def test_whole_day_bookings(self):
         days = [event(DAY + 2 * 86400, DAY + 5 * 86400)]
-        self.assertEqual(self.describe(DAY + 12 * HOUR, days)["until"][2], "")
+        self.assertEqual(self.describe(DAY + 12 * HOUR, days)["until"][2], "12:00 am")
         inside = self.describe(DAY + 3 * 86400 + 12 * HOUR, days)
         self.assertEqual(inside["state"], "Ocupada")
-        self.assertEqual(inside["until"][1], clock.day_label(DAY + 4 * 86400, False))
+        self.assertEqual(inside["until"], ("hasta", clock.day_label(DAY + 4 * 86400, False), "11:59 pm"))
 
     def test_no_bookings(self):
         model = self.describe(DAY + 12 * HOUR, [])

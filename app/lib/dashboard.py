@@ -354,8 +354,8 @@ def _compact_list(target, rows, left, right, top):
     if max(text.width(name) for name in people) > WHO_WIDTH:
         people = [_short_name(name) for name in people]
     people = [text.clip(name, WHO_WIDTH) for name in people]
-    day_width = max([when.width(row[0][0]) for row in rows if row[0][1]] or [0])
-    when_width = max(day_width + 6 + when.width(row[0][1]) if row[0][1] else when.width(row[0][0]) for row in rows)
+    day_width = max(when.width(row[0][0]) for row in rows)
+    when_width = day_width + 6 + max(when.width(row[0][1]) for row in rows)
     title_x = left + when_width + COLUMN_GAP
     who_x = right - max(text.width(name) for name in people)
     for row, ((day, hour), _full, title, _organizer, _guests) in enumerate(rows):

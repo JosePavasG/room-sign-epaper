@@ -45,32 +45,26 @@ def tidy(events):
     return cleaned
 
 
-def whole_days(event):
-    """True for bookings that start and end at local midnight."""
-    return event["start"] == midnight(event["start"]) and event["end"] == midnight(event["end"])
-
-
-def day_and_hours(event):
-    """When a booking is, always as (day, hours): ("mar 22", "11:00 am – 12:00 pm"). One that lasts
-    several days is said with its first and last day alone: ("vie 18 – dom 20", "")."""
-    first, last = day_label(event["start"], False), day_label(event["end"] - 1, False)
-    if midnight(event["start"]) != midnight(event["end"] - 1):
-        return "{} – {}".format(first, last), ""
-    return first, "todo el día" if whole_days(event) else span(event["start"], event["end"])
+def last_moment(event):
+    """The end of a booking as people say it: one that ends at midnight ends at 11:59 pm of the day before."""
+    return event["end"] - 60 if event["end"] == midnight(event["end"]) else event["end"]
 
 
 def period(event):
-    """day_and_hours() on one line: "mar 22 · 11:00 am – 12:00 pm"."""
-    day, hours = day_and_hours(event)
-    return day + " · " + hours if hours else day
+    """When a booking is, always as day, start and end: "mar 22 · 11:00 am – 12:00 pm". When it ends
+    on another day, that day takes the place of the hour: "vie 18 · 12:00 am – dom 20"."""
+    start, end = event["start"], last_moment(event)
+    if midnight(start) == midnight(end):
+        hours = span(start, end)
+    else:
+        hours = "{} – {}".format(hhmm(start), day_label(end, False))
+    return "{} · {}".format(day_label(start, False), hours)
 
 
-def until_end(stamp, now):
-    """(value, note) of the moment the room is free again: a time today, or a day with the time under it."""
-    if midnight(stamp - 1) == midnight(now):
-        return "medianoche" if stamp == midnight(stamp) else hhmm(stamp), ""
-    if stamp == midnight(stamp):
-        return day_label(stamp - 1, False), ""  # ends at midnight: the last day is the one before
+def when(stamp, now):
+    """(value, note) for the top card: a time today, or a day with the time under it."""
+    if midnight(stamp) == midnight(now):
+        return hhmm(stamp), ""
     return day_label(stamp, False), hhmm(stamp)
 
 
@@ -99,7 +93,7 @@ def describe(events, now, warn_s, room, online=True):
         for event in events:
             if event is not current and event["start"] < end:
                 end = max(end, event["end"])
-        until = ("hasta",) + until_end(end, now)
+        until = ("hasta",) + when(last_moment({"end": end}), now)
         if not any(event is current for event in clash):
             clash = []  # the clash is between later ones: it is told when their turn comes
     elif coming and coming["start"] - now <= warn_s:
@@ -107,10 +101,7 @@ def describe(events, now, warn_s, room, online=True):
         until = ("inicia", hhmm(coming["start"]), "")
     elif coming:
         state, shown = FREE, None
-        same_day = midnight(coming["start"]) == midnight(now)
-        clock_text = "todo el día" if coming["start"] == midnight(coming["start"]) else hhmm(coming["start"])
-        note = "" if same_day or clock_text == "todo el día" else clock_text
-        until = ("hasta", clock_text if same_day else day_label(coming["start"], False), note)
+        until = ("hasta",) + when(coming["start"], now)
     else:
         state, shown = FREE, None
         until = ("", "sin reservas", "")
@@ -136,8 +127,7 @@ def describe(events, now, warn_s, room, online=True):
 
 def listed(event):
     """A booking as a row of a list: ((day, start time), when in full, title, organizer, guests)."""
-    day, hours = day_and_hours(event)
-    return (day, hhmm(event["start"]) if hours and not whole_days(event) else ""), period(event), event["title"], event["organizer"], event["guests"]
+    return (day_label(event["start"], False), hhmm(event["start"])), period(event), event["title"], event["organizer"], event["guests"]
 
 
 def listing(events, now, limit):
