@@ -216,7 +216,7 @@ room-sign-epaper/
 ├── case/               # STEP, STL, renders and button label
 ├── docs/               # hardware reference and screenshots
 ├── firmware/           # where the MicroPython binary goes (not versioned)
-├── tests/              # tests of the schedule, the battery and the screens
+├── tests/              # tests of the schedule, the battery, the Wi-Fi scan and the screens
 └── tools/              # run on a PC: simulator and asset builders
 ```
 

@@ -16,6 +16,34 @@ from config import HTTP_TIMEOUT_S, WIFI_TIMEOUT_S
 SCAN_TRIES = 2
 
 
+def scan(station):
+    """The networks in range. Raises OSError if the radio cannot scan.
+
+    station.scan() stops the program for seconds, and with it the keys and the USB port. It runs in a
+    thread of its own so that the program only sleeps meanwhile, which lets both of them through.
+    """
+    import _thread
+
+    result = {}
+
+    def work():
+        try:
+            result["found"] = station.scan()
+        except Exception as error:
+            result["error"] = error
+        result["done"] = True
+
+    try:
+        _thread.start_new_thread(work, ())
+    except (OSError, RuntimeError, MemoryError):  # no room for a thread: better a slow scan than none
+        return station.scan()
+    while "done" not in result:
+        time.sleep(0.05)
+    if "error" in result:
+        raise OSError("scan failed: {}".format(result["error"]))
+    return result["found"]
+
+
 def connect_wifi(networks):
     """Join one of ((name, password), ...). Returns its name, or None.
 
@@ -31,7 +59,7 @@ def connect_wifi(networks):
     in_range, scanned = {}, True
     for _ in range(SCAN_TRIES):
         try:
-            for found in station.scan():
+            for found in scan(station):
                 try:
                     name = found[0].decode()
                 except UnicodeError:
