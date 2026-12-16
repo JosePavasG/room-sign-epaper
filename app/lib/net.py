@@ -47,16 +47,17 @@ def scan(station):
 def connect_wifi(networks):
     """Join one of ((name, password), ...). Returns its name, or None.
 
-    Only the networks in range are tried, strongest signal first, so a sign that is out of reach gives
-    up in a few seconds instead of waiting for every network it knows. A scan can miss a network, so
-    it is repeated once before giving up. If the radio cannot scan at all, every network is tried.
+    Only the networks in range are tried, in the order they are listed: the main one first, then the
+    spare ones. A sign that is out of reach so gives up in a few seconds instead of waiting for every
+    network it knows. A scan can miss a network, so it is repeated once before giving up. If the radio
+    cannot scan at all, every network is tried.
     """
     import network  # only exists on the board
 
     station = network.WLAN(network.STA_IF)
     station.active(True)
     known = [entry[0] for entry in networks]
-    in_range, scanned = {}, True
+    in_range, scanned = set(), True
     for _ in range(SCAN_TRIES):
         try:
             for found in scan(station):
@@ -64,15 +65,14 @@ def connect_wifi(networks):
                     name = found[0].decode()
                 except UnicodeError:
                     continue
-                if found[3] > in_range.get(name, -200):  # one name can have several access points
-                    in_range[name] = found[3]
+                in_range.add(name)
         except OSError:
             scanned = False
             break
         if any(name in in_range for name in known):
             break
     if scanned:
-        candidates = sorted((entry for entry in networks if entry[0] in in_range), key=lambda entry: -in_range[entry[0]])
+        candidates = [entry for entry in networks if entry[0] in in_range]
     else:
         candidates = list(networks)
     for name, password in candidates:
