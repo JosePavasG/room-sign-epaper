@@ -16,59 +16,69 @@ refreshes the panel when what it shows would be different, so it can run from a 
 
 ## Screens
 
-| Free | About to be used | Busy |
-| --- | --- | --- |
-| ![Free](docs/screenshots/free.png) | ![Soon](docs/screenshots/soon.png) | ![Busy](docs/screenshots/busy.png) |
+**The room right now:** free, about to be used, or busy.
 
-| Agenda | No bookings, on USB power | Offline, battery low |
-| --- | --- | --- |
-| ![Agenda](docs/screenshots/key2_agenda_many.png) | ![No bookings](docs/screenshots/free_no_bookings.png) | ![Offline](docs/screenshots/offline.png) |
+<img src="docs/screenshots/free.png" alt="Free" width="32%"> <img src="docs/screenshots/soon.png" alt="About to be used" width="32%"> <img src="docs/screenshots/busy.png" alt="Busy" width="32%">
+
+**Other views:** the agenda, a room without bookings on USB power, and the sign offline
+with the battery low.
+
+<img src="docs/screenshots/key2_agenda_many.png" alt="Agenda" width="32%"> <img src="docs/screenshots/free_no_bookings.png" alt="No bookings, on USB power" width="32%"> <img src="docs/screenshots/offline.png" alt="Offline, battery low" width="32%">
 
 The names and meetings in the pictures are samples.
 
 ## Controls
 
-All the controls are on the left side of the case. From top to bottom:
+All the controls are on the left side of the case. From top to bottom, with the name on
+the wall label and the name printed on the board:
 
-| Label on the wall | On the board | What it does |
-| --- | --- | --- |
-| Encendido | ON / OFF switch | Connects the battery. Up is ON. It does not cut the USB power |
-| Reiniciar | RESET | Restarts the sign |
-| Reservar | KEY3 | Shows a QR code to book the room |
-| Agenda | KEY2 | Shows every coming booking |
-| Inicio | KEY1 | Shows the room right now and asks the calendar for changes |
-| Carga | USB-C | Charges the battery and powers the sign |
+1. **Encendido** (ON / OFF switch): connects the battery. Up is ON. It does not cut the
+   USB power.
+2. **Reiniciar** (RESET): restarts the sign.
+3. **Reservar** (KEY3): shows a QR code to book the room.
+4. **Agenda** (KEY2): shows every coming booking.
+5. **Inicio** (KEY1): shows the room right now and asks the calendar for changes.
+6. **Carga** (USB-C): charges the battery and powers the sign.
 
 The sign stays on the chosen screen until another key is pressed. Changing screen takes
 about 4 s, the time the panel needs for a full refresh.
 
-[`case/label/button_label.pdf`](case/label/button_label.pdf) is the label for the wall,
-at real size. [How to print it](case/README.md#button-label).
+The wall label is [`button_label.pdf`](case/label/button_label.pdf), at real size.
+[How to print it](case/README.md#button-label).
 
 ## Case
 
 ![Isometric exploded view: front frame, panel, board, antenna, back shell and button caps](case/renders/exploded.jpg)
 
-| Front frame | Back shell | Button cap |
-| --- | --- | --- |
-| ![Front frame](case/screen_case.png) | ![Back shell](case/pcb_case.png) | ![Button cap](case/push_button.png) |
-| [`screen_case.3mf`](case/screen_case.3mf) | [`pcb_case.3mf`](case/pcb_case.3mf) | [`push_button.3mf`](case/push_button.3mf) |
-| 100 x 100 x 8 mm, print 1 | 100 x 124 x 16.8 mm, print 1 | 4 x 4.2 x 5.6 mm, print 4 |
+Three printed parts, ready to slice:
+
+- **Front frame**, [`screen_case.stl`](case/screen_case.stl): 100 x 100 x 8 mm, print 1.
+- **Back shell**, [`pcb_case.stl`](case/pcb_case.stl): 100 x 124 x 16.8 mm, print 1.
+- **Button cap**, [`push_button.stl`](case/push_button.stl): 4 x 4.2 x 5.6 mm, print 4.
+
+<img src="case/screen_case.png" alt="Front frame" width="32%"> <img src="case/pcb_case.png" alt="Back shell" width="32%"> <img src="case/push_button.png" alt="Button cap" width="32%">
 
 Closed, the case measures 100 x 124 x 24 mm, tabs included and antenna not included.
-[`room_sign_case.step`](case/room_sign_case.step) is the complete assembly, to edit the
-design. More detail in [`case/README.md`](case/README.md).
+
+**The panel has no screws.** It rests on the guides in the four inner corners of the front
+frame and is held there with silicone. The frame is designed for that.
+
+To change the design, open [`room_sign_case.step`](case/room_sign_case.step), the complete
+assembly. More detail in [`case/README.md`](case/README.md).
 
 ## Parts
 
-| Part | Detail |
-| --- | --- |
-| Board | [Seeed Studio XIAO ePaper Display Board EE04](https://www.seeedstudio.com/XIAO-ePaper-Display-Board-ESP32-S3-EE04-p-6639.html): XIAO ESP32-S3 Plus, 8 MB PSRAM, 16 MB flash |
-| Panel | [Seeed Studio 4.2" monochrome ePaper](https://www.seeedstudio.com/4-2-Monochrome-ePaper-Display-with-400x300-Pixels-p-5784.html): 400 x 300 px, SSD1683, 24-pin FPC |
-| Antenna | 2.4 GHz, with a threaded connector for the 6.5 mm hole of the case |
-| Battery | 3.7 V Li-Ion cell with a JST 2.0 mm connector. Optional: the sign also runs from USB-C |
-| Printed parts | Front frame, back shell and four button caps |
-| Screws | See [the holes of the case](case/README.md#screw-holes) |
+- **Board:** [Seeed Studio XIAO ePaper Display Board EE04](https://www.seeedstudio.com/XIAO-ePaper-Display-Board-ESP32-S3-EE04-p-6639.html),
+  with a XIAO ESP32-S3 Plus (8 MB PSRAM, 16 MB flash).
+- **Panel:** [Seeed Studio 4.2" monochrome ePaper](https://www.seeedstudio.com/4-2-Monochrome-ePaper-Display-with-400x300-Pixels-p-5784.html),
+  400 x 300 px, SSD1683, 24-pin flat cable.
+- **Antenna:** 2.4 GHz, with a threaded connector for the 6.5 mm hole of the case.
+- **Battery (optional):** 3.7 V Li-Ion cell with a JST 2.0 mm connector. The sign also runs
+  from USB-C.
+- **Printed parts:** front frame, back shell and four button caps.
+- **Silicone**, to fix the panel to the front frame.
+- **Screws** for the board, to close the case and for the wall: see
+  [the holes of the case](case/README.md#screw-holes).
 
 Pins, buses and timing are in [`app/lib/pins.py`](app/lib/pins.py) and
 [`docs/hardware_reference.md`](docs/hardware_reference.md).
@@ -106,13 +116,17 @@ first seconds, or press KEY1 and connect while it is awake.
 ![Board, button caps and antenna inside the back shell](case/renders/inside.jpg)
 
 1. Set the jumper of the board to **24 Pin**.
-2. Put the four button caps in their openings, from the inside of the back shell.
-3. Fix the board on its four posts, with the buttons, the switch and the USB-C socket
+2. Place the panel face down in the front frame, on the guides of the four inner corners,
+   with the picture centred in the window.
+3. Put a little silicone on each corner, away from the window and the flat cable, and let
+   it cure.
+4. Put the four button caps in their openings, from the inside of the back shell.
+5. Fix the board on its four posts, with the buttons, the switch and the USB-C socket
    facing the openings.
-4. Fix the antenna in its hole and connect it to the XIAO.
-5. Connect the battery, if you use one, and the flat cable of the panel.
-6. Check that the sign turns on and shows the room **before closing it**.
-7. Place the panel in the front frame and screw the two halves together.
+6. Fix the antenna in its hole and connect it to the XIAO.
+7. Connect the battery, if you use one, and the flat cable of the panel.
+8. Check that the sign turns on and shows the room **before closing it**.
+9. Join the two halves and screw the four corners.
 
 ### 3. Put it on the wall
 
@@ -184,7 +198,7 @@ room-sign-epaper/
 │   ├── fonts/          # Visby CF as bitmap fonts
 │   └── assets/         # SENTO wordmark and QR code, 1 bit
 ├── calendar_feed/      # Google Apps Script: bookings feed and booking form
-├── case/               # STEP, 3MF, renders and button label
+├── case/               # STEP, STL, renders and button label
 ├── docs/               # hardware reference and screenshots
 ├── firmware/           # where the MicroPython binary goes (not versioned)
 ├── tests/              # tests of the schedule and the battery level
