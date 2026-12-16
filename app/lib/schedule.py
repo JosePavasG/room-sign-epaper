@@ -102,7 +102,10 @@ def describe(events, now, warn_s, room, online=True):
             if event is not current and event["start"] < end:
                 end = max(end, event["end"])
                 together += event["start"] <= now
-        until = ("hasta", moment(end, now, True), "{} reservas a la vez".format(together) if together > 1 else "")
+        if midnight(end) != midnight(now) and end != midnight(end):  # day and time do not fit on one line
+            until = ("hasta", day_label(end), hhmm(end))
+        else:
+            until = ("hasta", moment(end, now, True), "{} reservas a la vez".format(together) if together > 1 else "")
     elif coming and coming["start"] - now <= warn_s:
         state, shown = SOON, coming
         until = ("inicia", hhmm(coming["start"]), "")

@@ -155,12 +155,15 @@ def slab(target, model):
                 if (column + row) % 8 < 4:
                     target.pixel(LEFT + column, top + row, BLACK)
         word_x += band - 6
-    font("state").draw(target, model["state"], word_x, top + 10, ink)
+    word_end = font("state").draw(target, model["state"], word_x, top + 10, ink)
     label, value, note = model["until"]
     suffix = ""
     if value[-3:] in (" am", " pm"):  # the hour big, am or pm small beside it
         value, suffix = value[:-3], value[-2:]
-    big = font("time") if font("time").width(value) <= 150 else font("title")
+    space = RIGHT - 18 - word_end - 10  # what the word leaves free
+    big = font("time")
+    if big.width(value) > min(150, space):
+        big = font("title") if font("title").width(value) <= space else font("title_small")
     middle = top + height // 2
     block = font("label").height + big.height - 6 + (font("label").height if note else 0)
     y = middle - block // 2
@@ -187,6 +190,19 @@ BOOKING_SIZES = (
 )
 
 
+PERIOD_FACES = ("title_small", "body", "label", "tiny")  # biggest first
+
+
+def period_line(target, text, x, y, limit):
+    """When the booking is, in the biggest type that fits in `limit` pixels: with the day in front
+    ("mar 22 dic 11:00 am – 12:00 pm") it is too long for the usual one."""
+    for name in PERIOD_FACES:
+        if font(name).width(text) <= limit:
+            break
+    face = font(name)
+    face.draw(target, face.clip(text, limit), x, y + (font(PERIOD_FACES[0]).height - face.height) // 2, BLACK)
+
+
 def booking(target, model):
     """The booking in progress, about to start or next in line, in the biggest type that fits the card."""
     round_frame(target, LEFT, CARD_TOP, RIGHT - LEFT, CARD_HEIGHT, 12, 2)
@@ -198,14 +214,15 @@ def booking(target, model):
             font("body").draw(target, text, left, top + 82 + row * 20, BLACK)
         return
     x = pill(target, font("strong"), model["kicker"], left, top - 1)
-    font("title_small").draw(target, model["period"], x + 10, top - 2, BLACK)
+    period_line(target, model["period"], x + 10, top - 2, left + limit - x - 10)
     top += 28
     names = [model["organizer"]] + model["guests"]
     for title_face, title_pitch, most, people_face, people_pitch in BOOKING_SIZES:
         face, people = font(title_face), font(people_face)
         rows = face.wrap(model["title"], limit)
         room = (bottom - top - min(len(rows), most) * title_pitch - 12) // people_pitch  # rows left for people
-        if len(rows) <= most and room >= 2 and len(guests_rows(names, limit, room, people)) <= room:
+        whole = all(face.width(word) <= limit for word in model["title"].split())  # no word cut in two
+        if whole and len(rows) <= most and room >= 2 and len(guests_rows(names, limit, room, people)) <= room:
             break
     if len(rows) > most:  # last resort: the last line ends in an ellipsis
         rows = rows[:most - 1] + [face.clip(" ".join(rows[most - 1:]), limit)]

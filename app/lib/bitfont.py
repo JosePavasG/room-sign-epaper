@@ -65,9 +65,16 @@ class Font:
         return self.draw(target, text, right - self.width(text), y, colour)
 
     def wrap(self, text, limit):
-        """Break text into rows of whole words no wider than `limit` pixels."""
+        """Break text into rows of whole words no wider than `limit` pixels. A word that is wider than
+        that by itself is cut where the row ends."""
         rows = []
         for word in text.split():
+            while self.width(word) > limit:
+                fits = len(word) - 1
+                while fits > 1 and self.width(word[:fits]) > limit:
+                    fits -= 1
+                rows.append(word[:fits])
+                word = word[fits:]
             if rows and self.width(rows[-1] + " " + word) <= limit:
                 rows[-1] += " " + word
             else:

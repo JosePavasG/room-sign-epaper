@@ -210,11 +210,28 @@ room-sign-epaper/
 ├── case/               # STEP, STL, renders and button label
 ├── docs/               # hardware reference and screenshots
 ├── firmware/           # where the MicroPython binary goes (not versioned)
-├── tests/              # tests of the schedule and the battery level
+├── tests/              # tests of the schedule, the battery and the screens
 └── tools/              # run on a PC: simulator and asset builders
 ```
 
 ## Working on a PC
+
+### Simulator
+
+```sh
+uv run tools/simulate.py                            # the live calendar
+uv run tools/simulate.py --demo                     # sample bookings
+uv run tools/simulate.py --at "2026-12-22 10:55"    # see the sign at another time
+uv run tools/simulate.py --save sign.png            # save the picture, without a window
+```
+
+Opens a window that runs the same `app/main.py` and panel driver as the board, with its
+wakes and deep sleep. Only the MicroPython modules are replaced, by a virtual SSD1683 and
+board in `tools/sim/`. Keys 1, 2 and 3 are the keys of the sign, R is reset, the right
+arrow jumps to the next wake and Esc closes. The live calendar needs
+`app/lib/sign_secrets.py`; without it the bookings are samples.
+
+### Pictures and tests
 
 ```sh
 pip install Pillow
@@ -223,8 +240,8 @@ python tools/preview.py --feed "URL"    # the live calendar -> docs/screenshots/
 python -m unittest discover tests
 ```
 
-The simulator runs the same `dashboard.py` the board runs; only MicroPython's
-`framebuf` module is replaced by `tools/sim/framebuf.py`.
+`preview.py` runs the same `dashboard.py` as the board. The tests measure every text, so
+that no booking is drawn outside its card.
 
 To wake faster, the modules can be precompiled: see [`tools/build_mpy.py`](tools/build_mpy.py).
 

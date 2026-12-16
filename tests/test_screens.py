@@ -1,0 +1,118 @@
+"""Tests that nothing is drawn outside its card, and that the simulator runs the board's program.
+
+Run on a PC: python -m unittest discover tests (the simulator needs Pillow)
+"""
+
+import os
+import pathlib
+import shutil
+import sys
+import tempfile
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(ROOT / "tools" / "sim"), str(ROOT / "app" / "lib")]
+
+import bitfont  # noqa: E402
+import clock  # noqa: E402
+import dashboard  # noqa: E402
+import framebuf  # noqa: E402
+import schedule  # noqa: E402
+
+DAY = clock.midnight(1797350000)  # a local midnight in December 2026
+HOUR = 3600
+TITLES = ("Comité", "SEH-Customer Success", "Revisión trimestral de firmware de la báscula SmartWeight con el equipo de campo",
+          "Electroencefalografistas-Interinstitucionales", "W" * 60)
+PEOPLE = (["Ana Gómez"], ["Ana María Restrepo", "Carlos Mesa", "Laura Ríos", "Sergio Luna", "Camilo Vargas", "Marta Vélez"] * 3, ["w" * 60])
+SPANS = ((11, 12), (10, 10.5), (6 * 24 + 11, 6 * 24 + 12), (6 * 24 + 10.5, 7 * 24 + 12.5), (24, 72))  # hours from DAY
+
+
+class Screens(unittest.TestCase):
+    def setUp(self):
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(ROOT / "app")
+        dashboard._fonts.clear()
+        self.texts = []
+        draw = bitfont.Font.draw
+
+        def spy(font, target, text, x, y, colour):
+            end = draw(font, target, text, x, y, colour)
+            self.texts.append((text, x, y, end, y + font.height))
+            return end
+        bitfont.Font.draw = spy
+        self.addCleanup(setattr, bitfont.Font, "draw", draw)
+
+    def paint(self, paint):
+        self.texts.clear()
+        paint(framebuf.FrameBuffer(bytearray(400 * 300 // 8), 400, 300))
+        for text, x, _y, end, _bottom in self.texts:
+            self.assertGreaterEqual(x, dashboard.LEFT, text)
+            self.assertLessEqual(end, dashboard.RIGHT, text)
+        card = [entry for entry in self.texts if entry[2] >= dashboard.CARD_TOP]
+        for text, x, _y, end, bottom in card:
+            self.assertGreaterEqual(x, dashboard.LEFT + dashboard.CARD_PAD, text)
+            self.assertLessEqual(end, dashboard.RIGHT - dashboard.CARD_PAD, text)
+            self.assertLessEqual(bottom, dashboard.CARD_TOP + dashboard.CARD_HEIGHT, text)
+        top = [entry for entry in self.texts if 32 <= entry[2] < dashboard.CARD_TOP]
+        for text, x, _y, _end, _bottom in top[1:]:  # the big word is drawn first
+            self.assertGreater(x, top[0][3], text)
+
+    def test_every_booking_stays_inside(self):
+        for title in TITLES:
+            for names in PEOPLE:
+                for start, end in SPANS:
+                    booking = {"title": title, "start": DAY + start * HOUR, "end": DAY + end * HOUR, "organizer": names[0], "guests": names[1:]}
+                    for now in (DAY + 9 * HOUR, booking["start"] - 300, booking["start"] + 60):
+                        with self.subTest(title=title, people=len(names), start=start, now=now):
+                            model = schedule.describe([booking], now, 600, "Sala Tech")
+                            model["battery"] = (100, False)
+                            self.paint(lambda target: dashboard.draw(target, model))
+                            if names is not PEOPLE[1]:
+                                continue
+                            rows, more = schedule.listing([booking], now, dashboard.LIST_ROWS)
+                            self.paint(lambda target: dashboard.draw_agenda(target, "Sala Tech", "mié 22 dic", True, rows, more, (100, False)))
+
+    def test_period_of_another_day_is_shown_whole(self):
+        booking = {"title": "SEH-Customer Success", "start": DAY + 155 * HOUR, "end": DAY + 156 * HOUR, "organizer": "Ana", "guests": []}
+        model = schedule.describe([booking], DAY + 10 * HOUR, 600, "Sala Tech")
+        self.paint(lambda target: dashboard.draw(target, model))
+        self.assertIn(model["period"], [entry[0] for entry in self.texts])
+
+
+class Simulator(unittest.TestCase):
+    def test_wakes_paints_and_answers_the_keys(self):
+        try:
+            from virtual_board import VirtualBoard
+        except ImportError:
+            self.skipTest("Pillow is not installed")
+        import sign_secrets_example
+        before = dict(sys.modules)
+        self.addCleanup(lambda: (sys.modules.clear(), sys.modules.update(before)))
+        sys.modules["sign_secrets"] = sign_secrets_example
+        self.addCleanup(os.chdir, os.getcwd())
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder)
+        for name in ("fonts", "assets"):
+            shutil.copytree(ROOT / "app" / name, pathlib.Path(folder) / name)
+        os.chdir(folder)
+        booking = {"title": "Comité", "start": DAY + 11 * HOUR, "end": DAY + 12 * HOUR, "organizer": "Ana", "guests": []}
+        pictures = []
+        board = VirtualBoard(ROOT / "app", pictures.append, lambda: {"room": "SALA", "events": [booking]}, DAY + 10 * HOUR, refresh_s=0)
+        board.cycle()  # asks the calendar
+        board._sleep()
+        board.cycle()  # paints
+        self.assertEqual(len(pictures), 1)
+        self.assertTrue(board.panel.asleep)
+        board.press(2)
+        board._sleep()
+        board.cycle()
+        self.assertEqual(len(pictures), 2)
+        self.assertNotEqual(pictures[0].tobytes(), pictures[1].tobytes())
+        board.skip()
+        board._sleep()
+        board.cycle()
+        self.assertEqual(len(pictures), 2)  # nothing changed: the panel is left alone
+
+
+if __name__ == "__main__":
+    unittest.main()

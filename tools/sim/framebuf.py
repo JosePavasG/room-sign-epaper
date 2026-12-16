@@ -26,8 +26,7 @@ class FrameBuffer:
             self.buffer[index] &= ~mask & 0xFF
 
     def fill(self, colour):
-        for index in range(len(self.buffer)):
-            self.buffer[index] = 0xFF if colour else 0x00
+        self.buffer[:] = (b"\xff" if colour else b"\x00") * len(self.buffer)
 
     def fill_rect(self, x, y, width, height, colour):
         for row in range(y, y + height):
