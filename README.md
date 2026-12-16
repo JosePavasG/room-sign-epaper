@@ -24,8 +24,8 @@ refreshes the panel when what it shows would be different, so it can run from a 
 - **Booking:** a QR code to book the room, and the state of the Wi-Fi and the battery.
 
 The header always shows the Wi-Fi, the battery, the room and the date. The battery carries a
-bolt while it charges, from an adapter or a computer. The board has no charging signal the
-sign can read, so with an adapter the bolt is worked out from the rise of the voltage.
+bolt while it charges, from an adapter or a computer. The sign does not read a charging
+signal: with an adapter it works the bolt out from the rise of the battery voltage.
 
 ## Controls
 
