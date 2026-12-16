@@ -18,10 +18,14 @@ refreshes the panel when what it shows would be different, so it can run from a 
 
 - **The room right now:** free, about to be used or busy, until when, what the meeting is
   and who is in it.
+- **Alert:** takes its place when two or more bookings want the room at the same time, from
+  `WARN_MINUTES` before they meet, and says which ones they are.
 - **Agenda:** every coming booking.
 - **Booking:** a QR code to book the room, and the state of the Wi-Fi and the battery.
 
-The header always shows the Wi-Fi, the battery, the room and the date.
+The header always shows the Wi-Fi, the battery, the room and the date. The battery carries a
+bolt while it charges, from an adapter or a computer. The board has no charging signal the
+sign can read, so with an adapter the bolt is worked out from the rise of the voltage.
 
 ## Controls
 

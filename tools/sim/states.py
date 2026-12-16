@@ -37,8 +37,9 @@ STATES: tuple[tuple[str, list[dict], dict], ...] = (
     ("Free, no bookings", [], {}),
     ("About to start", [booking("Demo cliente", 0.1, 1, guests=TEAM[:2])], {}),
     ("Busy", [REVIEW], {}),
-    ("Busy, two bookings at once", [REVIEW, booking("Entrevista candidato", -0.25, 2, "Marta Vélez")], {}),
-    ("Busy until another day", [booking("Feria de ciencia", -1, 27, "Laura Ríos")], {}),
+    ("Alert, two bookings at once", [REVIEW, booking("Entrevista candidato", -0.25, 2, "Marta Vélez")], {}),
+    ("Alert, three bookings at once", [REVIEW, booking("Entrevista candidato", -0.25, 2, "Marta Vélez"), booking("Demo cliente", 0.1, 1, guests=TEAM[:2])], {}),
+    ("Busy, booking of several days", [booking("Feria de ciencia", -1, 27, "Laura Ríos")], {}),
     ("Busy, long title and many guests", [booking("Revisión trimestral de firmware de la báscula SmartWeight", -0.5, 2, guests=CROWD)], {}),
     ("Agenda, many bookings", MANY, {"key": 2}),
     ("Agenda, up to four bookings", [REVIEW, LATER, WHOLE_DAYS, NEXT_WEEK], {"key": 2}),
@@ -48,13 +49,13 @@ STATES: tuple[tuple[str, list[dict], dict], ...] = (
     ("No connection, last known bookings", [LATER], {"goes_offline": True}),
     ("First start without connection", [], {"offline": True, "start": MORNING - 27 * 365 * DAY}),
     ("Low battery", [LATER], {"battery_mv": 3550}),
-    ("Connected to a computer", [LATER], {"usb": True}),
-    ("No battery", [LATER], {"battery_mv": 0}),
+    ("Charging, from an adapter or a computer", [LATER], {"battery_mv": 3800, "charger_mv": 4000}),
+    ("No battery, powered by USB", [LATER], {"battery_mv": 0}),
 )
 
 
 def paint(app_dir: Path, bookings: list[dict], key: int = 0, offline: bool = False, goes_offline: bool = False,
-          start: float = MORNING, battery_mv: int = 4050, usb: bool = False) -> Image.Image:
+          start: float = MORNING, battery_mv: int = 4050, charger_mv: int = 0) -> Image.Image:
     """Run the board until it shows the state."""
     line = {"down": offline}
 
@@ -66,7 +67,6 @@ def paint(app_dir: Path, bookings: list[dict], key: int = 0, offline: bool = Fal
     Path("cache.json").unlink(missing_ok=True)
     pictures: list[Image.Image] = []
     board = VirtualBoard(app_dir, pictures.append, feed, start, battery_mv, refresh_s=0)
-    board.usb = usb
 
     def until(count: int, before_wake: Callable[[], None]) -> None:
         for _ in range(MAX_CYCLES):
@@ -87,6 +87,11 @@ def paint(app_dir: Path, bookings: list[dict], key: int = 0, offline: bool = Fal
         board.press(1)  # the key repaints at once and then asks the calendar
         board.wait_for_wake()
         until(3, lambda: None)
+    if charger_mv:
+        board.battery_mv = charger_mv  # plugging the charger lifts the voltage: that is how the sign notices
+        board.skip()
+        board.wait_for_wake()
+        until(2, lambda: None)
     return pictures[-1]
 
 

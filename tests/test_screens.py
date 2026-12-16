@@ -78,6 +78,22 @@ class Screens(unittest.TestCase):
         self.paint(lambda target: dashboard.draw(target, model))
         self.assertIn(model["period"], [entry[0] for entry in self.texts])
 
+    def test_the_alert_names_the_bookings(self):
+        for count in range(2, 6):
+            bookings = [{"title": "Reserva {} ".format(number) + TITLES[2], "start": DAY + 10 * HOUR, "end": DAY + (11 + number) * HOUR,
+                         "organizer": "Ana Gómez", "guests": PEOPLE[1]} for number in range(count)]
+            model = schedule.describe(bookings, DAY + 10.5 * HOUR, 600, "Sala Tech")
+            self.paint(lambda target: dashboard.draw(target, model))
+            shown = sum(entry[0].startswith("Reserva ") for entry in self.texts)
+            self.assertEqual(shown, min(count, dashboard.CLASH_ROWS))
+
+    def test_dates_of_every_day_use_one_type_and_fit(self):
+        limit = dashboard.RIGHT - dashboard.CARD_PAD - (dashboard.LEFT + dashboard.CARD_PAD + dashboard.KICKER_WIDTH + 10)
+        for day in range(31):
+            for start, end in ((10, 12), (10.5, 12.5), (9.75, 22.75), (10, 60)):
+                text = schedule.period({"start": DAY + (day * 24 + start) * HOUR, "end": DAY + (day * 24 + end) * HOUR})
+                self.assertLessEqual(dashboard.font("title_small").width(text), limit, text)
+
     def test_agenda_columns_line_up_and_times_are_whole(self):
         def booking(start, end, title, who):
             return {"title": title, "start": DAY + start * HOUR, "end": DAY + end * HOUR, "organizer": who, "guests": []}

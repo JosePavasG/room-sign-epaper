@@ -262,7 +262,7 @@ def picture(view, state, feed, now, online):
         advice = ("Escanea el código: se abre Google Calendar con la sala ya agregada.",
                   "Usa tu cuenta de Sento, pon el nombre y los invitados, y guarda.")
         # One decimal of the battery, so the screen is not redrawn for every small change.
-        facts = (("Wi-Fi", state["wifi"] or "sin conexión"), ("Batería", "{:.1f} V{}".format(millivolts / 1000, ", en USB" if charging else "") if millivolts else "sin batería"))
+        facts = (("Wi-Fi", state["wifi"] or "sin conexión"), ("Batería", "{:.1f} V{}".format(millivolts / 1000, ", cargando" if charging else "") if millivolts else "sin batería"))
         return repr((view, room, date, online, facts, level)), lambda dashboard, panel: dashboard.draw_info(panel, room, date, online, advice, facts, level)
     model = schedule.describe(feed["events"], now, WARN_MINUTES * 60, room, online)
     model["battery"] = level

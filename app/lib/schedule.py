@@ -6,7 +6,7 @@ end in Unix seconds; whole-day bookings run from local midnight to local midnigh
 
 from clock import DAY_S, day_label, hhmm, midnight, span
 
-BUSY, SOON, FREE = "Ocupada", "Pronto", "Libre"
+BUSY, SOON, FREE, CLASH = "Ocupada", "Pronto", "Libre", "Cruce"
 
 # MicroPython has no str.title(), and its upper() and lower() only know ASCII letters.
 _ACCENTS_LOWER = "áéíóúüñ"
@@ -50,37 +50,35 @@ def whole_days(event):
     return event["start"] == midnight(event["start"]) and event["end"] == midnight(event["end"])
 
 
-def moment(stamp, now, is_end=False):
-    """A time for today, a day and a time for any other day."""
-    if is_end and stamp == midnight(stamp):
-        stamp -= 1  # a booking that ends at midnight belongs to the day before
-        return day_label(stamp) if midnight(stamp) != midnight(now) else "medianoche"
-    if midnight(stamp) == midnight(now):
-        return hhmm(stamp)
+def day_and_hours(event):
+    """When a booking is, always as (day, hours): ("mar 22", "11:00 am – 12:00 pm"). One that lasts
+    several days is said with its first and last day alone: ("vie 18 – dom 20", "")."""
+    first, last = day_label(event["start"], False), day_label(event["end"] - 1, False)
+    if midnight(event["start"]) != midnight(event["end"] - 1):
+        return "{} – {}".format(first, last), ""
+    return first, "todo el día" if whole_days(event) else span(event["start"], event["end"])
+
+
+def period(event):
+    """day_and_hours() on one line: "mar 22 · 11:00 am – 12:00 pm"."""
+    day, hours = day_and_hours(event)
+    return day + " · " + hours if hours else day
+
+
+def until_end(stamp, now):
+    """(value, note) of the moment the room is free again: a time today, or a day with the time under it."""
+    if midnight(stamp - 1) == midnight(now):
+        return "medianoche" if stamp == midnight(stamp) else hhmm(stamp), ""
     if stamp == midnight(stamp):
-        return day_label(stamp)
-    return "{} {}".format(day_label(stamp), hhmm(stamp))
+        return day_label(stamp - 1, False), ""  # ends at midnight: the last day is the one before
+    return day_label(stamp, False), hhmm(stamp)
 
 
-def period(event, now):
-    """Start and end of a booking without repeating the day when both fall on the same one."""
-    if whole_days(event):
-        first, last = day_label(event["start"]), day_label(event["end"] - 1)
-        return first if first == last else "{} – {}".format(first, last)
-    if midnight(event["start"]) == midnight(event["end"] - 1):
-        day = "" if midnight(event["start"]) == midnight(now) else day_label(event["start"]) + " "
-        return day + span(event["start"], event["end"])
-    return "{} – {}".format(moment(event["start"], now), moment(event["end"], now, True))
-
-
-def agenda_when(event, now):
-    """Compact (day, time) for the list of later bookings; the time is empty for whole days."""
-    if whole_days(event):
-        first, last = day_label(event["start"], False), day_label(event["end"] - 1, False)
-        return (first if first == last else "{} – {}".format(first, last)), ""
-    if midnight(event["start"]) == midnight(now):
-        return "hoy", hhmm(event["start"])
-    return day_label(event["start"], False), hhmm(event["start"])  # the list covers 30 days: no month needed
+def clashing(events, now, warn_s):
+    """The bookings in progress or about to start that want the room at the same time as another of them."""
+    near = [event for event in events if event["start"] - warn_s <= now < event["end"]]
+    return [event for event in near
+            if any(other is not event and other["start"] < event["end"] and event["start"] < other["end"] for other in near)]
 
 
 def describe(events, now, warn_s, room, online=True):
@@ -93,18 +91,17 @@ def describe(events, now, warn_s, room, online=True):
             current = event
         elif event["start"] > now and coming is None:
             coming = event
+    clash = clashing(events, now, warn_s)
     if current:
         # Bookings that overlap the one in progress keep the room busy until the last of them ends.
         state, shown = BUSY, current
-        end, together = current["end"], 1
+        end = current["end"]
         for event in events:
             if event is not current and event["start"] < end:
                 end = max(end, event["end"])
-                together += event["start"] <= now
-        if midnight(end) != midnight(now) and end != midnight(end):  # day and time do not fit on one line
-            until = ("hasta", day_label(end), hhmm(end))
-        else:
-            until = ("hasta", moment(end, now, True), "{} reservas a la vez".format(together) if together > 1 else "")
+        until = ("hasta",) + until_end(end, now)
+        if not any(event is current for event in clash):
+            clash = []  # the clash is between later ones: it is told when their turn comes
     elif coming and coming["start"] - now <= warn_s:
         state, shown = SOON, coming
         until = ("inicia", hhmm(coming["start"]), "")
@@ -113,38 +110,40 @@ def describe(events, now, warn_s, room, online=True):
         same_day = midnight(coming["start"]) == midnight(now)
         clock_text = "todo el día" if coming["start"] == midnight(coming["start"]) else hhmm(coming["start"])
         note = "" if same_day or clock_text == "todo el día" else clock_text
-        until = ("hasta", clock_text if same_day else day_label(coming["start"]), note)
+        until = ("hasta", clock_text if same_day else day_label(coming["start"], False), note)
     else:
         state, shown = FREE, None
         until = ("", "sin reservas", "")
+    if clash:
+        state = CLASH
+        if current:
+            until = ("ocupada hasta",) + until[1:]
     featured = shown or coming  # a free room still has something to show: its next booking
     return {
         "room": room,
         "date": day_label(now),
         "state": state,
         "until": until,
-        "kicker": "" if featured is None else "En curso" if current else "A continuación" if shown else "Próxima reserva",
-        "period": period(featured, now) if featured else "",
+        "kicker": "" if featured is None else "En curso" if current else "Próxima",
+        "period": period(featured) if featured else "",
         "title": featured["title"] if featured else "",
         "organizer": featured["organizer"] if featured else "",
         "guests": featured["guests"] if featured else [],
+        "clash": [listed(event) for event in clash],
         "online": online,
     }
 
 
+def listed(event):
+    """A booking as a row of a list: ((day, start time), when in full, title, organizer, guests)."""
+    day, hours = day_and_hours(event)
+    return (day, hhmm(event["start"]) if hours and not whole_days(event) else ""), period(event), event["title"], event["organizer"], event["guests"]
+
+
 def listing(events, now, limit):
-    """Every booking that has not ended, as ((day, time), full when, title, organizer, guests) rows,
-    and how many did not fit."""
-    rows = []
+    """The rows of every booking that has not ended, and how many did not fit."""
     events = [event for event in tidy(events) if event["end"] > now]
-    for event in events[:limit]:
-        if event["start"] <= now:
-            full = "ahora – " + moment(event["end"], now, True)
-            short = ("ahora", "– " + hhmm(event["end"])) if midnight(event["end"]) == midnight(now) else (full, "")
-        else:
-            short, full = agenda_when(event, now), period(event, now)
-        rows.append((short, full, event["title"], event["organizer"], event["guests"]))
-    return rows, max(0, len(events) - limit)
+    return [listed(event) for event in events[:limit]], max(0, len(events) - limit)
 
 
 def signature(model):

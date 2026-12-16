@@ -33,12 +33,30 @@ class DescribeTest(unittest.TestCase):
     def test_overlapping_bookings_keep_the_room_busy_until_the_last_one_ends(self):
         events = [event(DAY + 10 * HOUR, DAY + 11 * HOUR, "Primera"), event(DAY + 10 * HOUR, DAY + 11.5 * HOUR, "Segunda")]
         model = self.describe(DAY + 10.5 * HOUR, events)
-        self.assertEqual((model["title"], model["until"]), ("Primera", ("hasta", "11:30 am", "2 reservas a la vez")))
+        self.assertEqual((model["title"], model["until"]), ("Primera", ("ocupada hasta", "11:30 am", "")))
         events = [event(DAY + 10 * HOUR, DAY + 11 * HOUR, "Primera"), event(DAY + 10.75 * HOUR, DAY + 12 * HOUR, "Segunda")]
         self.assertEqual(self.describe(DAY + 10.5 * HOUR, events)["until"], ("hasta", "12:00 pm", ""))
-        self.assertEqual(self.describe(DAY + 10.8 * HOUR, events)["until"], ("hasta", "12:00 pm", "2 reservas a la vez"))
+        self.assertEqual(self.describe(DAY + 10.8 * HOUR, events)["until"], ("ocupada hasta", "12:00 pm", ""))
         back_to_back = [event(DAY + 10 * HOUR, DAY + 11 * HOUR), event(DAY + 11 * HOUR, DAY + 12 * HOUR)]
         self.assertEqual(self.describe(DAY + 10.5 * HOUR, back_to_back)["until"], ("hasta", "11:00 am", ""))
+
+    def test_clash_names_every_booking_at_the_same_time(self):
+        first, second = event(DAY + 10 * HOUR, DAY + 11 * HOUR, "Primera"), event(DAY + 10.5 * HOUR, DAY + 12 * HOUR, "Segunda")
+        later = event(DAY + 12 * HOUR, DAY + 13 * HOUR, "Tercera")
+        for hour, state in ((9.9, "Pronto"), (10.2, "Ocupada"), (10.4, "Cruce"), (10.6, "Cruce"), (11.5, "Ocupada")):
+            model = self.describe(DAY + hour * HOUR, [first, second, later])
+            self.assertEqual(model["state"], state, hour)
+            self.assertEqual([row[2] for row in model["clash"]], ["Primera", "Segunda"] if state == "Cruce" else [])
+        both = [first, event(DAY + 10 * HOUR, DAY + 12 * HOUR, "Segunda")]
+        self.assertEqual(self.describe(DAY + 9.9 * HOUR, both)["until"], ("inicia", "10:00 am", ""))
+        back_to_back = [first, event(DAY + 11 * HOUR, DAY + 12 * HOUR)]
+        self.assertEqual(self.describe(DAY + 10.9 * HOUR, back_to_back)["state"], "Ocupada")
+
+    def test_when_is_always_day_and_hours(self):
+        for start, end, text in ((10, 11, "10:00 – 11:00 am"), (11, 12, "11:00 am – 12:00 pm"), (0, 24, "todo el día"), (22, 24, "10:00 pm – 12:00 am")):
+            self.assertEqual(schedule.period(event(DAY + start * HOUR, DAY + end * HOUR)), clock.day_label(DAY, False) + " · " + text)
+        for end in (30, 48):
+            self.assertEqual(schedule.period(event(DAY, DAY + end * HOUR)), clock.day_label(DAY, False) + " – " + clock.day_label(DAY + 86400, False))
 
     def test_soon_ten_minutes_before(self):
         self.assertEqual(self.describe(DAY + 10 * HOUR - WARN)["state"], "Pronto")
@@ -49,14 +67,14 @@ class DescribeTest(unittest.TestCase):
 
     def test_free_shows_the_date_when_the_next_booking_is_another_day(self):
         model = self.describe(DAY + 17 * HOUR, [event(DAY + 5 * 86400 + 15.25 * HOUR, DAY + 5 * 86400 + 16 * HOUR)])
-        self.assertEqual(model["until"], ("hasta", clock.day_label(DAY + 5 * 86400), "3:15 pm"))
+        self.assertEqual(model["until"], ("hasta", clock.day_label(DAY + 5 * 86400, False), "3:15 pm"))
 
     def test_whole_day_bookings(self):
         days = [event(DAY + 2 * 86400, DAY + 5 * 86400)]
         self.assertEqual(self.describe(DAY + 12 * HOUR, days)["until"][2], "")
         inside = self.describe(DAY + 3 * 86400 + 12 * HOUR, days)
         self.assertEqual(inside["state"], "Ocupada")
-        self.assertEqual(inside["until"][1], clock.day_label(DAY + 4 * 86400))
+        self.assertEqual(inside["until"][1], clock.day_label(DAY + 4 * 86400, False))
 
     def test_no_bookings(self):
         model = self.describe(DAY + 12 * HOUR, [])

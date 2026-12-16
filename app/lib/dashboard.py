@@ -8,7 +8,7 @@ and a tall second card, always in the same places:
     │  Ocupada                           hasta 10:55 am  │   top card
     ╰────────────────────────────────────────────────────╯
     ╭────────────────────────────────────────────────────╮
-    │ (En curso)  10:15 – 10:55 am                       │
+    │ (En curso)  jue 10 · 10:15 – 10:55 am              │
     │ Title of the meeting, up to four lines             │   second card
     │ ────────────────────────────────────────────────── │
     │ Reservó   Jose Pavas                               │
@@ -17,7 +17,7 @@ and a tall second card, always in the same places:
 
 draw         the room right now (KEY1): the state is told by shape as well as by word, so it
              reads from across a corridor: solid black is busy, striped is about to be used,
-             outlined is free.
+             outlined is free. Bookings that clash are an alert: a warning triangle and their list.
 draw_agenda  every coming booking (KEY2).
 draw_info    a QR code to book the room, and the state of the sign (KEY3).
 """
@@ -127,14 +127,24 @@ def round_frame(target, x, y, width, height, radius, thickness):
     round_rect(target, x + thickness, y + thickness, width - 2 * thickness, height - 2 * thickness, radius - thickness, WHITE)
 
 
-def pill(target, face, text, x, y, right=False):
-    """White text on a black capsule; returns the x where the capsule ends (or starts, if `right`)."""
-    width, height = face.width(text) + 16, face.height + 2
+def pill(target, face, text, x, y, right=False, width=0):
+    """White text on a black capsule, at least `width` wide; returns the x where the capsule ends (or starts, if `right`)."""
+    width, height = max(width, face.width(text) + 16), face.height + 2
     if right:
         x -= width
     round_rect(target, x, y, width, height, height // 2, BLACK)
-    face.draw(target, text, x + 8, y + 1, WHITE)
+    face.draw(target, text, x + (width - face.width(text)) // 2, y + 1, WHITE)
     return x if right else x + width
+
+
+def warning(target, x, y):
+    """A white warning triangle, 42 x 38, with its exclamation mark."""
+    for row in range(38):
+        half = 1 + row * 20 // 37
+        target.hline(x + 21 - half, y + row, 2 * half, WHITE)
+    for row in range(14):  # the mark narrows towards its dot
+        target.hline(x + 18 + row // 7, y + 13 + row, 6 - 2 * (row // 7), BLACK)
+    target.fill_rect(x + 19, y + 30, 4, 4, BLACK)
 
 
 CARD_LINE = 2  # outline of both cards, pixels
@@ -142,7 +152,7 @@ CARD_LINE = 2  # outline of both cards, pixels
 
 def slab(target, model):
     """The state, as big as the panel allows, and until when it lasts."""
-    top, height, radius, busy = 32, 72, 14, model["state"] == "Ocupada"
+    top, height, radius, busy = 32, 72, 14, model["state"] in ("Ocupada", "Cruce")
     width = RIGHT - LEFT
     ink = WHITE if busy else BLACK
     word_x = LEFT + 18
@@ -158,6 +168,9 @@ def slab(target, model):
                 if (column + row) % 8 < 4:
                     target.pixel(LEFT + column, top + row, BLACK)
         word_x += band - 6
+    if model["state"] == "Cruce":
+        warning(target, LEFT + 16, top + 16)
+        word_x += 50
     word_end = font("state").draw(target, model["state"], word_x, top + 10, ink)
     label, value, note = model["until"]
     suffix = ""
@@ -193,17 +206,19 @@ BOOKING_SIZES = (
 )
 
 
-PERIOD_FACES = ("title_small", "body", "label", "tiny")  # biggest first
+KICKER_WIDTH = 72  # the same for "En curso" and "Próxima", so the date always starts at the same place
 
 
-def period_line(target, text, x, y, limit):
-    """When the booking is, in the biggest type that fits in `limit` pixels: with the day in front
-    ("mar 22 dic 11:00 am – 12:00 pm") it is too long for the usual one."""
-    for name in PERIOD_FACES:
-        if font(name).width(text) <= limit:
-            break
-    face = font(name)
-    face.draw(target, face.clip(text, limit), x, y + (font(PERIOD_FACES[0]).height - face.height) // 2, BLACK)
+def message(target, title, lines):
+    """A notice in the middle of the second card, when there is no booking to show."""
+    big, small = font("headline"), font("body")
+    y = CARD_TOP + (CARD_HEIGHT - big.height - 8 - 20 * len(lines)) // 2
+    middle = (LEFT + RIGHT) // 2
+    big.draw(target, title, middle - big.width(title) // 2, y, BLACK)
+    y += big.height + 8
+    for text in lines:
+        small.draw(target, text, middle - small.width(text) // 2, y, BLACK)
+        y += 20
 
 
 def booking(target, model):
@@ -212,12 +227,10 @@ def booking(target, model):
     left, limit = LEFT + CARD_PAD, RIGHT - LEFT - 2 * CARD_PAD
     top, bottom = CARD_TOP + 10, CARD_TOP + CARD_HEIGHT - 10
     if not model["title"]:
-        font("headline").draw(target, "Sin reservas próximas", left, top + 34, BLACK)
-        for row, text in enumerate(("Puedes usarla ahora.", "Para reservarla pulsa KEY3 y escanea el código.")):
-            font("body").draw(target, text, left, top + 82 + row * 20, BLACK)
+        message(target, "Sin reservas próximas", ("Puedes usarla ahora.", "Para reservarla pulsa KEY3 y escanea el código."))
         return
-    x = pill(target, font("strong"), model["kicker"], left, top - 1)
-    period_line(target, model["period"], x + 10, top - 2, left + limit - x - 10)
+    x = pill(target, font("strong"), model["kicker"], left, top - 1, width=KICKER_WIDTH)
+    font("title_small").draw(target, model["period"], x + 10, top - 2, BLACK)
     top += 28
     names = [model["organizer"]] + model["guests"]
     for title_face, title_pitch, most, people_face, people_pitch in BOOKING_SIZES:
@@ -250,7 +263,7 @@ BATTERY_BODY, BATTERY_HEIGHT = 22, 11
 
 def battery(target, right, y, level, charging):
     """A phone-style battery ending at `right`, with the charge left (0-100) beside it. It is filled
-    up to that level, or carries a lightning bolt while a computer powers the sign. Returns where it starts."""
+    up to that level, or carries a lightning bolt while it charges, from an adapter or a computer. Returns where it starts."""
     text = "{}%".format(level)
     x = font("label").draw_right(target, text, right, y + 1, BLACK) - font("label").width(text) - 5 - BATTERY_BODY - 2
     target.rect(x, y + 2, BATTERY_BODY, BATTERY_HEIGHT, BLACK)
@@ -266,8 +279,8 @@ def battery(target, right, y, level, charging):
 
 
 def header(target, room, date, online, level=(None, False)):
-    """Logo, Wi-Fi state, battery, room and date. `level` is (charge left in percent, on a computer's
-    USB); without a battery the charge is None and "USB" is written instead."""
+    """Logo, Wi-Fi state, battery, room and date. `level` is (charge left in percent,
+    charging); without a battery the charge is None and "USB" is written instead."""
     bitmap(target, "assets/logo.bin", LEFT + 2, 6, BLACK)
     date_x = font("label").draw_right(target, date, RIGHT - 4, 8, BLACK) - font("label").width(date)
     x = pill(target, font("strong"), room, date_x - 8, 7, right=True)
@@ -284,11 +297,44 @@ def draw(target, model):
     frame(target)
     header(target, model["room"], model["date"], model["online"], model.get("battery", (None, False)))
     slab(target, model)
-    booking(target, model)
+    if model["clash"]:
+        clash(target, model["clash"])
+    else:
+        booking(target, model)
 
 
 LIST_ROWS = 9    # bookings that fit on the agenda screen, one line each
 ROOMY_ROWS = 4   # up to this many, each booking gets several lines
+
+
+def _roomy_list(target, rows, left, right, top, pitch, three_lines):
+    """Bookings on two or three lines each (what, when, who), with a line between them."""
+    width, what, when, who = right - left, font("title_small"), font("strong"), font("label")
+    for row, (_short, full, title, organizer, guests) in enumerate(rows):
+        y = top + row * pitch
+        if row:
+            target.hline(left, y - (3 if pitch < 60 else 8), width, BLACK)
+        people = organizer + (" con " + ", ".join(guests) if guests else "")
+        what.draw(target, what.clip(title, width), left, y, BLACK)
+        x = when.draw(target, full, left, y + 17, BLACK)
+        if three_lines:
+            who.draw(target, who.clip(people, width), left, y + 32, BLACK)
+        else:
+            who.draw(target, who.clip(people, right - x - 12), x + 12, y + 17, BLACK)
+
+
+CLASH_ROWS = 3
+
+
+def clash(target, rows):
+    """The alert: every booking that wants the room at the same time."""
+    round_frame(target, LEFT, CARD_TOP, RIGHT - LEFT, CARD_HEIGHT, 12, CARD_LINE)
+    left, right, top = LEFT + CARD_PAD, RIGHT - CARD_PAD, CARD_TOP + 10
+    x = pill(target, font("strong"), "{} reservas a la vez".format(len(rows)), left, top - 1)
+    if len(rows) > CLASH_ROWS:
+        font("strong").draw(target, "{} más en la agenda".format(len(rows) - CLASH_ROWS), x + 10, top, BLACK)
+    two = len(rows) == 2
+    _roomy_list(target, rows[:CLASH_ROWS], left, right, top + 30, 70 if two else 45, two)
 
 
 COLUMN_GAP, WHO_WIDTH = 8, 84
@@ -330,25 +376,13 @@ def draw_agenda(target, room, date, online, rows, more, level=(None, False)):
     slab(target, {"state": "Agenda", "until": count})
     round_frame(target, LEFT, CARD_TOP, RIGHT - LEFT, CARD_HEIGHT, 12, CARD_LINE)
     left, right = LEFT + CARD_PAD, RIGHT - CARD_PAD
-    width = right - left
     top = CARD_TOP + 8
     if not rows:
-        font("title").draw(target, "Sin reservas próximas", left, top + 40, BLACK)
-        font("label").draw(target, "No hay reservas en los próximos 30 días.", left, top + 74, BLACK)
+        message(target, "Sin reservas próximas", ("No hay reservas en los próximos 30 días.",))
     elif len(rows) <= ROOMY_ROWS:
         three_lines = len(rows) <= 3  # what, when, who; with four bookings when and who share a line
         pitch = 164 // max(len(rows), 2) if three_lines else 41
-        for row, (_short, full, title, organizer, guests) in enumerate(rows):
-            y = top + row * pitch
-            if row:
-                target.hline(left, y - 3, width, BLACK)
-            people = organizer + (" con " + ", ".join(guests) if guests else "")
-            font("title_small").draw(target, font("title_small").clip(title, width), left, y, BLACK)
-            x = font("strong").draw(target, font("strong").clip(full, width if three_lines else 220), left, y + 17, BLACK)
-            if three_lines:
-                font("label").draw(target, font("label").clip(people, width), left, y + 32, BLACK)
-            else:
-                font("label").draw(target, font("label").clip(people, right - x - 12), x + 12, y + 17, BLACK)
+        _roomy_list(target, rows, left, right, top, pitch, three_lines)
     else:
         _compact_list(target, rows, left, right, top)
 
