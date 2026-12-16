@@ -25,15 +25,20 @@ The panel has no screws. It goes inside the front frame, on the L-shaped guides 
 inner corners, and is held there with silicone. Put it only on the corners, away from the
 window and the flat cable, and let it cure before closing the case.
 
-## Screw holes
+## Button caps
 
-The screws are not in the model. These are the holes, measured in the STEP:
+The caps go in **from the inside of the back shell, before the board**. Their rim is larger
+than the opening, so they cannot fall out, and the board keeps them in place.
 
-- **Front frame:** 4 through holes of 3.5 mm, one per corner.
-- **Back shell:** 4 holes of 4.2 mm, aligned with those of the frame.
-- **Posts for the board:** 4 holes of 2.2 mm.
-- **Wall tabs:** 2 slots, 4.5 mm wide and 24.5 mm long.
-- **Antenna:** 1 hole of 6.5 mm.
+## Screws and inserts
+
+They are not in the model. The diameters were measured in the STEP:
+
+- **Joining the two halves:** 4 M3 metal threaded inserts in the 4.2 mm holes of the back
+  shell, and 4 M3 screws through the 3.5 mm holes of the front frame.
+- **Board:** 4 Phillips self-tapping screws for plastic, in the 2.2 mm holes of the posts.
+- **Wall:** 2 slots in the tabs, 4.5 mm wide and 24.5 mm long.
+- **Antenna:** its connector goes through a 6.5 mm hole.
 
 ## Full assembly
 

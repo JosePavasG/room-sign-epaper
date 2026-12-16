@@ -77,8 +77,11 @@ assembly. More detail in [`case/README.md`](case/README.md).
   from USB-C.
 - **Printed parts:** front frame, back shell and four button caps.
 - **Silicone**, to fix the panel to the front frame.
-- **Screws** for the board, to close the case and for the wall: see
-  [the holes of the case](case/README.md#screw-holes).
+- **4 M3 metal threaded inserts** and **4 M3 screws**, to join the two halves of the case.
+- **4 Phillips self-tapping screws for plastic**, to fix the board to its posts.
+- **Screws for the wall**, through the slots of the tabs.
+
+The diameter of every hole is in [`case/README.md`](case/README.md#screws-and-inserts).
 
 Pins, buses and timing are in [`app/lib/pins.py`](app/lib/pins.py) and
 [`docs/hardware_reference.md`](docs/hardware_reference.md).
@@ -115,18 +118,30 @@ first seconds, or press KEY1 and connect while it is awake.
 
 ![Board, button caps and antenna inside the back shell](case/renders/inside.jpg)
 
-1. Set the jumper of the board to **24 Pin**.
+Prepare the two halves:
+
+1. Set the M3 metal inserts in the four corner holes of the back shell.
 2. Place the panel face down in the front frame, on the guides of the four inner corners,
    with the picture centred in the window.
 3. Put a little silicone on each corner, away from the window and the flat cable, and let
    it cure.
-4. Put the four button caps in their openings, from the inside of the back shell.
-5. Fix the board on its four posts, with the buttons, the switch and the USB-C socket
-   facing the openings.
-6. Fix the antenna in its hole and connect it to the XIAO.
-7. Connect the battery, if you use one, and the flat cable of the panel.
-8. Check that the sign turns on and shows the room **before closing it**.
-9. Join the two halves and screw the four corners.
+
+Fill the back shell:
+
+4. Put the four button caps in their openings **from the inside, before the board**. Their
+   rim keeps them from coming out, and once the board is in they no longer fit.
+5. Set the jumper of the board to **24 Pin**.
+6. Place the board on its four posts, with the buttons, the switch and the USB-C socket
+   facing the openings, and fix it with the Phillips screws for plastic. Do not
+   overtighten them.
+7. Press each button cap and check that it clicks.
+8. Fix the antenna in its hole and connect it to the XIAO.
+
+Close it:
+
+9. Connect the battery, if you use one, and the flat cable of the panel.
+10. Check that the sign turns on and shows the room **before closing it**.
+11. Join the two halves and tighten the four M3 screws from the front.
 
 ### 3. Put it on the wall
 
