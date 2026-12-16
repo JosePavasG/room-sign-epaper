@@ -50,6 +50,9 @@ The wall label is [`button_label.pdf`](case/label/button_label.pdf), at real siz
 
 ![Isometric exploded view: front frame, panel, board, antenna, back shell and button caps](case/renders/exploded.jpg)
 
+The button caps are drawn outside so that they can be seen. They are mounted from the inside,
+before the board.
+
 Three printed parts, ready to slice:
 
 - **Front frame**, [`screen_case.stl`](case/screen_case.stl): 100 x 100 x 8 mm, print 1.
