@@ -186,31 +186,46 @@ def check_calendar(state):
     except ImportError:
         return load_cache(), False
     feed = load_cache()
+    state["wifi"] = ""  # the screen of KEY3 names the network of this check, not of an older one
     try:
-        joined = net.connect_wifi(WIFI_NETWORKS)
-        if not joined:
-            raise OSError("no Wi-Fi")
-        state["wifi"], state["rssi"] = joined, net.signal_dbm()
-        try:
-            net.sync_clock()
-        except OSError:
-            if clock.now() < CLOCK_VALID_FROM:  # a clock that was set before keeps good time through sleep
-                raise
-        fresh = net.get_json(FEED_URL)
-        fresh = {"room": fresh["room"], "events": fresh["events"]}
-        if fresh != feed:
-            hold(True)
-            with open(CACHE_FILE, "w") as target:
-                json.dump(fresh, target)
-            hold(False)
-        state["fails"], state["synced"] = 0, clock.now()
-        return fresh, True
-    except (OSError, ValueError, KeyError) as error:
+        for joined in net.connections(WIFI_NETWORKS):
+            state["wifi"], state["rssi"] = joined, net.signal_dbm()
+            try:
+                fresh = ask(net, FEED_URL)
+            except (OSError, ValueError, KeyError) as error:
+                print("calendar check failed on", joined, error)  # no internet there: try the next network
+                continue
+            if fresh != feed:
+                hold(True)
+                with open(CACHE_FILE, "w") as target:
+                    json.dump(fresh, target)
+                hold(False)
+            state["fails"], state["synced"] = 0, clock.now()
+            return fresh, True
+    except OSError as error:
         print("calendar check failed:", error)
-        state["fails"] += 1
-        return feed, False
     finally:
         net.disconnect_wifi()
+    state["fails"] += 1
+    return feed, False
+
+
+def ask(net, url):
+    """Set the clock and get the bookings over the network the board is on."""
+    try:
+        net.sync_clock()
+    except OSError:
+        if clock.now() < CLOCK_VALID_FROM:  # a clock that was set before keeps good time through sleep
+            raise
+    fresh = net.get_json(url)
+    return {"room": fresh["room"], "events": fresh["events"]}
+
+
+def wifi_fact(state):
+    """The network the last check used, and whether the calendar answered through it."""
+    if not state["wifi"]:
+        return "sin conexión"
+    return state["wifi"] + (", sin datos" if state["fails"] else "")
 
 
 def show(paint):
@@ -265,7 +280,7 @@ def picture(view, state, feed, now, online):
         advice = ("Escanea el código: se abre Google Calendar con la sala ya agregada.",
                   "Usa tu cuenta de Sento, pon el nombre y los invitados, y guarda.")
         # One decimal of the battery, so the screen is not redrawn for every small change.
-        facts = (("Wi-Fi", state["wifi"] or "sin conexión"), ("Batería", "{:.1f} V{}".format(millivolts / 1000, ", cargando" if charging else "") if millivolts else "sin batería"))
+        facts = (("Wi-Fi", wifi_fact(state)), ("Batería", "{:.1f} V{}".format(millivolts / 1000, ", cargando" if charging else "") if millivolts else "sin batería"))
         return repr((view, room, date, online, facts, level)), lambda dashboard, panel: dashboard.draw_info(panel, room, date, online, advice, facts, level)
     model = schedule.describe(feed["events"], now, WARN_MINUTES * 60, room, online)
     model["battery"] = level

@@ -44,8 +44,10 @@ def scan(station):
     return result["found"]
 
 
-def connect_wifi(networks):
-    """Join one of ((name, password), ...). Returns its name, or None.
+def connections(networks):
+    """Join the networks of ((name, password), ...) one after another, giving the name of each one
+    that lets the board in. The caller stops at the first that is of use: a network can be there and
+    have no internet.
 
     Only the networks in range are tried, in the order they are listed: the main one first, then the
     spare ones. A sign that is out of reach so gives up in a few seconds instead of waiting for every
@@ -81,10 +83,9 @@ def connect_wifi(networks):
         deadline = time.time() + WIFI_TIMEOUT_S
         while time.time() < deadline:
             if station.isconnected():
-                return name
+                yield name
+                break
             time.sleep(0.25)
-    station.active(False)
-    return None
 
 
 def signal_dbm():

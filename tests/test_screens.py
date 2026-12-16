@@ -187,6 +187,37 @@ class Simulator(unittest.TestCase):
         run_until(2)  # by itself, without any key
         self.assertNotEqual(pictures[0].tobytes(), pictures[1].tobytes())
 
+    def test_a_network_without_internet_gives_way_to_the_next_and_is_named(self):
+        VirtualBoard = self.board_class()
+        board = VirtualBoard(ROOT / "app", lambda _picture: None, lambda: {}, DAY + 10 * HOUR, refresh_s=0)
+        board.cycle()
+        import net
+        import sign
+        good, on = {"room": "SALA", "events": []}, []
+
+        def connections(names):
+            for name in names:
+                on.append(name)
+                yield name
+
+        def get_json(_url):
+            if on[-1] in dead:
+                raise OSError("no internet")
+            return good
+
+        real = net.connections, net.get_json
+        self.addCleanup(lambda: (setattr(net, "connections", real[0]), setattr(net, "get_json", real[1])))
+        net.get_json = get_json
+        for dead, names, answered, shown in (
+                ((), ("Main", "Spare"), True, "Main"),
+                (("Main",), ("Main", "Spare"), True, "Spare"),
+                (("Main", "Spare"), ("Main", "Spare"), False, "Spare, sin datos"),
+                ((), (), False, "sin conexión")):
+            net.connections = lambda _networks: connections(names)
+            state = {"wifi": "Old", "rssi": 0, "fails": 0}
+            self.assertEqual(sign.check_calendar(state)[1], answered)
+            self.assertEqual(sign.wifi_fact(state), shown)
+
 
 if __name__ == "__main__":
     unittest.main()

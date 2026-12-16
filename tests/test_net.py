@@ -86,9 +86,9 @@ class NetworkOrderTest(unittest.TestCase):
 
         sys.modules["network"] = types.SimpleNamespace(STA_IF=0, WLAN=lambda _interface: Station())
         self.addCleanup(sys.modules.pop, "network")
-        self.assertEqual(net.connect_wifi((("Main", "x"), ("Absent", "x"), ("Spare", "x"))), "Main")
-        self.assertEqual(net.connect_wifi((("Absent", "x"), ("Spare", "x"))), "Spare")
-        self.assertEqual(tried, ["Main", "Spare"])
+        self.assertEqual(next(net.connections((("Main", "x"), ("Absent", "x"), ("Spare", "x")))), "Main")
+        self.assertEqual(tried, ["Main"])
+        self.assertEqual(list(net.connections((("Main", "x"), ("Absent", "x"), ("Spare", "x")))), ["Main", "Spare"])
 
 
 if __name__ == "__main__":

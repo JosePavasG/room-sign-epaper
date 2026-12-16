@@ -21,7 +21,7 @@ refreshes the panel when what it shows would be different, so it can run from a 
 - **Alert:** takes its place when two or more bookings want the room at the same time, from
   `WARN_MINUTES` before they meet, and says which ones they are.
 - **Agenda:** every coming booking.
-- **Booking:** a QR code to book the room, and the state of the Wi-Fi and the battery.
+- **Booking:** a QR code to book the room, the Wi-Fi network in use and the battery.
 - **No connection:** shown until the calendar answers for the first time, so the sign never
   calls the room free without knowing it. Later it keeps showing the last bookings it got.
 

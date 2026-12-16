@@ -182,7 +182,7 @@ class VirtualBoard:
         import net
 
         clock.now = lambda: int(self.now())
-        net.connect_wifi = lambda _networks: "PC"  # the sign goes on line through the computer
+        net.connections = lambda _networks: iter(("PC",))  # the sign goes on line through the computer
         if self.feed:
             net.get_json = lambda _url: self.feed()
         try:
