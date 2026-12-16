@@ -33,10 +33,12 @@ than the opening, so they cannot fall out, and the board keeps them in place.
 
 ## Screws and inserts
 
-They are not in the model. The diameters were measured in the STEP:
+The M3 inserts and screws are in the STEP, with the codes shown here. The screws for the
+board and for the wall are not. The diameters were measured in the model:
 
-- **Joining the two halves:** 4 M3 metal threaded inserts in the 4.2 mm holes of the back
-  shell, and 4 M3 screws through the 3.5 mm holes of the front frame.
+- **Joining the two halves:** 4 M3 metal threaded inserts (94459A140) in the 4.2 mm holes of
+  the back shell, and 4 M3 x 20 mm Phillips screws (92000A128) through the 3.5 mm holes of
+  the front frame.
 - **Board:** 4 Phillips self-tapping screws for plastic, in the 2.2 mm holes of the posts.
 - **Wall:** 2 slots in the tabs, 4.5 mm wide and 24.5 mm long.
 - **Antenna:** its connector goes through a 6.5 mm hole.
@@ -44,8 +46,8 @@ They are not in the model. The diameters were measured in the STEP:
 ## Full assembly
 
 `room_sign_case.step` is the source of the three STL files. It also holds the
-purchased parts, to check the fit: the EE04 board, the 4.2" panel and the antenna
-with its connector.
+purchased parts, to check the fit: the EE04 board, the 4.2" panel, the antenna
+with its connector, and the M3 inserts and screws.
 
 ## Button label
 

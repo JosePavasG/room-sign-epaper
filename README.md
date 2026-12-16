@@ -44,7 +44,7 @@ The wall label is [`button_label.pdf`](case/label/button_label.pdf), at real siz
 
 ## Case
 
-![Isometric exploded view: front frame, panel, board, antenna, back shell and button caps](case/renders/exploded.jpg)
+![Isometric exploded view: front frame, panel, board, antenna, inserts, back shell, button caps and screws](case/renders/exploded.jpg)
 
 The button caps are drawn outside so that they can be seen. They are mounted from the inside,
 before the board.
@@ -55,7 +55,8 @@ Three printed parts, ready to slice:
 - **Back shell**, [`pcb_case.stl`](case/pcb_case.stl): 100 x 124 x 16.8 mm, print 1.
 - **Button cap**, [`push_button.stl`](case/push_button.stl): 4 x 4.2 x 5.6 mm, print 4.
 
-Closed, the case measures 100 x 124 x 24 mm, tabs included and antenna not included.
+Closed, the case measures 100 x 124 x 24 mm, tabs included, without the
+antenna. The screw heads stand out 2.6 mm more at the front.
 
 **The panel has no screws.** It rests on the guides in the four inner corners of the front
 frame and is held there with silicone. The frame is designed for that.
@@ -74,11 +75,12 @@ assembly. More detail in [`case/README.md`](case/README.md).
   from USB-C.
 - **Printed parts:** front frame, back shell and four button caps.
 - **Silicone**, to fix the panel to the front frame.
-- **4 M3 metal threaded inserts** and **4 M3 screws**, to join the two halves of the case.
+- **4 M3 metal threaded inserts** (94459A140) and **4 M3 x 20 mm Phillips screws**
+  (92000A128), to join the two halves of the case.
 - **4 Phillips self-tapping screws for plastic**, to fix the board to its posts.
 - **Screws for the wall**, through the slots of the tabs.
 
-The diameter of every hole is in [`case/README.md`](case/README.md#screws-and-inserts).
+The codes are the ones in the 3D model. The diameter of every hole is in [`case/README.md`](case/README.md#screws-and-inserts).
 
 Pins, buses and timing are in [`app/lib/pins.py`](app/lib/pins.py) and
 [`docs/hardware_reference.md`](docs/hardware_reference.md).
@@ -136,7 +138,7 @@ Close it:
 
 9. Connect the battery, if you use one, and the flat cable of the panel.
 10. Check that the sign turns on and shows the room **before closing it**.
-11. Join the two halves and tighten the four M3 screws from the front.
+11. Join the two halves and tighten the four M3 x 20 screws from the front.
 
 ### 3. Put it on the wall
 
