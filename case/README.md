@@ -2,7 +2,7 @@
 
 Final design of the printed case, drawn in Fusion. All files are in millimetres.
 
-![Exploded view of the case](renders/exploded.png)
+![Exploded view of the case](renders/exploded.jpg)
 
 The button caps are drawn outside so that they can be seen. They are mounted from the inside,
 before the board.
