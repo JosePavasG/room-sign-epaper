@@ -148,13 +148,10 @@ Close it:
 
 ## How it works
 
-```mermaid
-flowchart LR
-    calendar[Google Calendar room] --> feed[Apps Script feed]
-    feed -- JSON over Wi-Fi --> board[EE04 board]
-    board -- only if the picture changed --> panel[ePaper panel]
-    board -- deep sleep --> board
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/how_it_works_dark.svg">
+  <img src="docs/how_it_works_light.svg" width="100%" alt="Google Calendar feeds an Apps Script, which sends JSON over Wi-Fi to the EE04 board. The board redraws the ePaper panel only if the picture changed, then goes to deep sleep until a timer, a booking or a key wakes it.">
+</picture>
 
 The board wakes:
 
